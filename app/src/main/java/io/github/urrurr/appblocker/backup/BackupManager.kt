@@ -70,7 +70,7 @@ class BackupManager(private val context: Context, private val graph: Graph) {
     private fun AppLimit.toJson() = JSONObject()
         .put("packageName", packageName).put("dailyLimitMin", dailyLimitMin).put("launchLimit", launchLimit)
         .put("windowStartMin", windowStartMin).put("windowEndMin", windowEndMin)
-        .put("paused", paused).put("blockInternet", blockInternet)
+        .put("paused", paused)
 
     private fun appLimit(o: JSONObject) = AppLimit(
         packageName = o.getString("packageName"),
@@ -79,7 +79,6 @@ class BackupManager(private val context: Context, private val graph: Graph) {
         windowStartMin = o.optInt("windowStartMin", -1),
         windowEndMin = o.optInt("windowEndMin", -1),
         paused = o.optBoolean("paused"),
-        blockInternet = o.optBoolean("blockInternet"),
     )
 
     private fun LimitGroup.toJson() = JSONObject()

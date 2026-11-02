@@ -25,8 +25,8 @@ android {
         applicationId = "io.github.urrurr.appblocker"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 
     signingConfigs {
@@ -108,4 +108,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    // Real implementations for JVM unit tests (android.jar only contains stubs)
+    testImplementation(libs.org.json)
+    testImplementation(libs.sqlite.jdbc)
 }

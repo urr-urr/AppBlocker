@@ -12,7 +12,6 @@ import io.github.urrurr.appblocker.enforce.ContentGuard
 import io.github.urrurr.appblocker.enforce.EmergencyPause
 import io.github.urrurr.appblocker.enforce.Enforcer
 import io.github.urrurr.appblocker.system.AlarmScheduler
-import io.github.urrurr.appblocker.system.BlockerVpnService
 import io.github.urrurr.appblocker.system.DndController
 import io.github.urrurr.appblocker.system.Notifications
 import io.github.urrurr.appblocker.usage.UsageReader
@@ -22,7 +21,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -64,14 +62,6 @@ class Graph(val context: Context) {
             restoreScheduledState()
             runCatching { usage.syncHistory() }
         }
-        // Keep the internet-blocking VPN in sync with the configured apps.
-        scope.launch {
-            limits.appLimits
-                .map { m -> m.values.filter { it.blockInternet }.map { it.packageName }.toSet() }
-                .distinctUntilChanged()
-                .drop(1) // initial empty value before the database emitted
-                .collect { BlockerVpnService.sync(context, it) }
-        }
         // Bedtime alarms and DND follow the configuration (e.g. disabling it while it is active).
         scope.launch {
             settings.state.map { it.bedtime }.distinctUntilChanged().collect { applyBedtime(it) }
@@ -91,11 +81,9 @@ class Graph(val context: Context) {
         settings.update { it.copy(excludedApps = it.excludedApps + launchers, defaultExclusionsApplied = true) }
     }
 
-    /** Re-arms everything that depends on alarms or running services (boot, update, app start). */
+    /** Re-arms everything that depends on alarms (boot, update, app start). */
     suspend fun restoreScheduledState() {
         focus.finalizeIfExpired()
         applyBedtime(settings.value.bedtime)
-        val blocked = db.limits().appLimits().filter { it.blockInternet }.map { it.packageName }.toSet()
-        if (blocked.isNotEmpty()) BlockerVpnService.sync(context, blocked)
     }
 }

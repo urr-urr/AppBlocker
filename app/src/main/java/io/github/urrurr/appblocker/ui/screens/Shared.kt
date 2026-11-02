@@ -66,7 +66,6 @@ fun limitSummary(limit: AppLimit?): String {
         if (limit.dailyLimitMin > 0) add("Limit ${Format.duration(limit.dailyLimitMin * 60_000L)}")
         if (limit.launchLimit > 0) add("max. ${limit.launchLimit}× öffnen")
         limit.window?.let { add("${Format.minuteOfDay(it.startMin)}–${Format.minuteOfDay(it.endMin)}") }
-        if (limit.blockInternet) add("Internet gesperrt")
     }
     return parts.joinToString(" · ").ifEmpty { "Keine Einschränkungen" }
 }

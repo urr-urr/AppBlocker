@@ -17,15 +17,14 @@ data class AppLimit(
     val windowStartMin: Int = -1,
     val windowEndMin: Int = -1,
     val paused: Boolean = false,
-    val blockInternet: Boolean = false,
 ) {
     val window: DailyWindow? get() = DailyWindow.ofNullable(windowStartMin, windowEndMin)
 
-    /** True if this entry restricts app usage (internet blocking is handled separately). */
+    /** True if this entry restricts the app at all. */
     val restrictsUsage: Boolean
         get() = dailyLimitMin > 0 || launchLimit > 0 || window != null || paused
 
-    val isEmpty: Boolean get() = !restrictsUsage && !blockInternet
+    val isEmpty: Boolean get() = !restrictsUsage
 }
 
 /** A group of apps sharing a daily time budget and/or an allowed window. */

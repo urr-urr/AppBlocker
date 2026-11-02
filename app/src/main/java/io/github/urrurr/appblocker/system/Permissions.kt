@@ -39,8 +39,6 @@ object Permissions {
     fun deviceAdmin(context: Context) =
         context.getSystemService(DevicePolicyManager::class.java).isAdminActive(adminComponent(context))
 
-    fun vpn(context: Context) = BlockerVpnService.hasConsent(context)
-
     // ------------------------------------------------------------- intents
 
     fun usageAccessIntent(context: Context) = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)

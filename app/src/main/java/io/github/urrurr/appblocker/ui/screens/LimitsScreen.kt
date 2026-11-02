@@ -134,7 +134,7 @@ fun LimitsScreen(nav: NavController) {
             if (sorted.isEmpty()) {
                 item {
                     Text(
-                        "Noch keine App eingeschränkt. Tippe auf „App“, um ein Tageslimit, ein Zeitfenster, eine Startbegrenzung oder eine Internetsperre festzulegen.",
+                        "Noch keine App eingeschränkt. Tippe auf „App“, um ein Tageslimit, ein Zeitfenster oder eine Startbegrenzung festzulegen.",
                         Modifier.padding(horizontal = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

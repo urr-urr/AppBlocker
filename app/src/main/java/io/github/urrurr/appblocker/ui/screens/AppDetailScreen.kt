@@ -1,9 +1,5 @@
 package io.github.urrurr.appblocker.ui.screens
 
-import android.app.Activity
-import android.net.VpnService
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +17,6 @@ import androidx.compose.material.icons.filled.HourglassBottom
 import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -88,11 +83,6 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                 g.enforcer.reevaluate()
             }
         }
-    }
-
-    val vpnLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == Activity.RESULT_OK) save(current.copy(blockInternet = true))
-        else guard.message("Ohne VPN-Erlaubnis kann das Internet nicht gesperrt werden.")
     }
 
     val appDays = days.map { it.app(pkg) }
@@ -203,20 +193,6 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                         icon = Icons.Default.PauseCircle,
                         checked = current.paused,
                         onCheckedChange = { save(current.copy(paused = it)) },
-                    )
-                }
-                item {
-                    SwitchRow(
-                        title = "Internet sperren",
-                        subtitle = "Über ein lokales VPN – es werden keine Daten weitergeleitet",
-                        icon = Icons.Default.WifiOff,
-                        checked = current.blockInternet,
-                        onCheckedChange = { on ->
-                            if (on) {
-                                val prepare = VpnService.prepare(context)
-                                if (prepare != null) vpnLauncher.launch(prepare) else save(current.copy(blockInternet = true))
-                            } else save(current.copy(blockInternet = false))
-                        },
                     )
                 }
                 item {

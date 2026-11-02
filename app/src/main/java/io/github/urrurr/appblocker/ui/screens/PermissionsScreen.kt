@@ -154,6 +154,8 @@ fun OnboardingScreen(onDone: () -> Unit) {
                         )
                     }
                 }
+                item { SectionHeader("Von Mindful wechseln?") }
+                item { MindfulImportRow() }
                 item {
                     InfoCard {
                         Text(

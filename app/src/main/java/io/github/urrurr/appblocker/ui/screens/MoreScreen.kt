@@ -83,7 +83,7 @@ fun MoreScreen(nav: NavController) {
             item {
                 SettingRow(
                     title = "Sicherung",
-                    subtitle = "Einstellungen, Limits und Verlauf exportieren/importieren",
+                    subtitle = "Aus Mindful übernehmen, exportieren, importieren",
                     icon = Icons.Default.Save,
                     onClick = { nav.navigate(Routes.BACKUP) },
                 )

@@ -35,8 +35,7 @@ object Guard {
         return limitLoosened(old.dailyLimitMin, new.dailyLimitMin) ||
             limitLoosened(old.launchLimit, new.launchLimit) ||
             !windowWithin(new.window, old.window) ||
-            (old.paused && !new.paused) ||
-            (old.blockInternet && !new.blockInternet)
+            (old.paused && !new.paused)
     }
 
     /** [new] == null means the group gets deleted. */

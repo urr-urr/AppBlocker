@@ -58,7 +58,7 @@ class AlarmReceiver : BroadcastReceiver() {
     }
 }
 
-/** Re-arms alarms, the VPN and the history sync after a reboot or an app update. */
+/** Re-arms alarms and the history sync after a reboot or an app update. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return

@@ -53,6 +53,9 @@ fun BackupScreen(nav: NavController) {
 
     ScreenScaffold(title = "Sicherung", onBack = { nav.popBackStack() }) { padding ->
         LazyColumn(contentPadding = padding) {
+            item { io.github.urrurr.appblocker.ui.components.SectionHeader("Von Mindful wechseln") }
+            item { MindfulImportRow() }
+            item { io.github.urrurr.appblocker.ui.components.SectionHeader("AppBlocker-Sicherung") }
             item {
                 Text(
                     "Die Sicherung enthält Einstellungen, Limits, Gruppen, den gespeicherten Nutzungsverlauf, " +

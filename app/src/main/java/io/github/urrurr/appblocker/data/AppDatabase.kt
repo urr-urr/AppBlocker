@@ -1,7 +1,9 @@
 package io.github.urrurr.appblocker.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
+import androidx.room.DeleteColumn
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
@@ -21,14 +23,19 @@ class Converters {
 
 @Database(
     entities = [AppLimit::class, LimitGroup::class, DailyUsage::class, UsageCorrection::class, FocusSession::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2, spec = AppDatabase.DropInternetBlocking::class)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun limits(): LimitsDao
     abstract fun usage(): UsageDao
     abstract fun focus(): FocusDao
+
+    /** 1.0.0 had per-app internet blocking via a local VPN; it was removed in favour of other VPNs. */
+    @DeleteColumn(tableName = "app_limits", columnName = "blockInternet")
+    class DropInternetBlocking : androidx.room.migration.AutoMigrationSpec
 
     companion object {
         fun create(context: Context): AppDatabase =
