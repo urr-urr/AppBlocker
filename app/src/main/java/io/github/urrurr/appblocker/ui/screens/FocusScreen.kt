@@ -51,6 +51,7 @@ import io.github.urrurr.appblocker.ui.components.AppPickerDialog
 import io.github.urrurr.appblocker.ui.components.ConfirmDialog
 import io.github.urrurr.appblocker.ui.components.DurationDialog
 import io.github.urrurr.appblocker.ui.components.InfoCard
+import io.github.urrurr.appblocker.ui.components.heroContainerColor
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
 import io.github.urrurr.appblocker.ui.components.SettingRow
@@ -226,7 +227,7 @@ fun FocusScreen(nav: NavController) {
 private fun RunningSession(session: FocusSession, now: Long, appCount: Int, onStop: () -> Unit) {
     val type = FocusType.of(session.type)
     val end = session.plannedEnd
-    InfoCard(container = MaterialTheme.colorScheme.primaryContainer) {
+    InfoCard(container = heroContainerColor(), contentColor = MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("${type.emoji} ${type.label}", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(16.dp))

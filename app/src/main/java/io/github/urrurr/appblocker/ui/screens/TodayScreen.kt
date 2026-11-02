@@ -46,6 +46,7 @@ import io.github.urrurr.appblocker.ui.components.AppIcon
 import io.github.urrurr.appblocker.ui.components.BarChart
 import io.github.urrurr.appblocker.ui.components.IconBadge
 import io.github.urrurr.appblocker.ui.components.InfoCard
+import io.github.urrurr.appblocker.ui.components.heroContainerColor
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
 import io.github.urrurr.appblocker.ui.components.SettingsCard
@@ -105,10 +106,11 @@ fun TodayScreen(nav: NavController) {
 
             item {
                 InfoCard(
-                    container = MaterialTheme.colorScheme.primaryContainer,
+                    container = heroContainerColor(),
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                     onClick = { nav.navigateTab(Routes.STATS) },
                 ) {
-                    val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+                    val onContainer = MaterialTheme.colorScheme.onSurface
                     Text("Bildschirmzeit heute", style = MaterialTheme.typography.labelLarge, color = onContainer.copy(alpha = 0.8f))
                     Text(
                         Format.duration(day.totalMs),

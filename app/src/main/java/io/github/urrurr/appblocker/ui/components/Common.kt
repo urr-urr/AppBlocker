@@ -33,11 +33,13 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
@@ -98,11 +100,12 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, action: (@Composa
 fun InfoCard(
     modifier: Modifier = Modifier,
     container: Color = MaterialTheme.colorScheme.surfaceContainer,
+    contentColor: Color = contentColorFor(container),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val m = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-    val colors = CardDefaults.cardColors(containerColor = container)
+    val colors = CardDefaults.cardColors(containerColor = container, contentColor = contentColor)
     val shape = RoundedCornerShape(24.dp)
     if (onClick != null) {
         Card(onClick = onClick, modifier = m, colors = colors, shape = shape) { Column(Modifier.padding(20.dp), content = content) }
@@ -110,6 +113,16 @@ fun InfoCard(
         Card(modifier = m, colors = colors, shape = shape) { Column(Modifier.padding(20.dp), content = content) }
     }
 }
+
+/**
+ * Background of the prominent card at the top of a screen (screen time today, running focus
+ * session): a surface lightly tinted with the accent color. Unlike primaryContainer it stays
+ * dark in the dark design for every system color style (with "monochrome" primaryContainer is
+ * almost white), so light text and charts drawn in primary/onSurface stay readable on it.
+ */
+@Composable
+fun heroContainerColor(): Color =
+    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f).compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh)
 
 /** Groups several rows into one rounded card, like the system settings app. */
 @Composable
