@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -129,9 +130,19 @@ fun ProtectionScreen(nav: NavController) {
             item {
                 SettingsCard {
                     SwitchRow(
+                        title = "Manipulationsschutz",
+                        subtitle = "Schließt im gesperrten Unbesiegbar-Modus und während strikter Fokus-Sitzungen die " +
+                            "App-Info von AppBlocker („Beenden erzwingen“, „Speicher löschen“) sowie seine Seiten für " +
+                            "Bedienungshilfe und Nutzungsdatenzugriff. Sonst ließe sich AppBlocker damit abschalten.",
+                        icon = Icons.Default.AdminPanelSettings,
+                        checked = settings.tamperProtection,
+                        onCheckedChange = { on -> save { it.copy(tamperProtection = on) } },
+                    )
+                    SwitchRow(
                         title = "Deinstallationsschutz",
-                        subtitle = if (adminActive) "Geräteadministrator aktiv. Im Unbesiegbar-Modus wird die Deaktivierungsseite blockiert."
-                        else "Aktiviert AppBlocker als Geräteadministrator",
+                        subtitle = if (adminActive) "Geräteadministrator aktiv: Deinstallieren und „Beenden erzwingen“ sind gesperrt. " +
+                            "Im Unbesiegbar-Modus wird die Deaktivierungsseite blockiert."
+                        else "Aktiviert AppBlocker als Geräteadministrator. Android sperrt dann auch „Beenden erzwingen“.",
                         icon = Icons.Default.DeleteForever,
                         checked = settings.uninstallProtection && adminActive,
                         onCheckedChange = { on ->

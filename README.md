@@ -4,7 +4,7 @@ Digital-Wellbeing-App für Android, gebaut für **GrapheneOS**: Bildschirmzeit m
 
 - Komplett offline, keine Konten, kein Tracking, keine Google-Dienste
 - Keine Abhängigkeit von Google Play Services (läuft ohne Sandboxed Play)
-- Deutsche Oberfläche, Material You (dynamische Farben)
+- Deutsche Oberfläche, Material You (dynamische Farben) in reinem Schwarz (AMOLED) für OLED-Displays wie das des Pixel 9a
 
 ## Unterschiede zu Mindful
 
@@ -46,9 +46,25 @@ Ein Update „über“ Mindful ist nicht möglich: Android installiert Updates n
 - **Websites & Kurzvideos**: eigene Sperrliste, Erotik-Filter, YouTube Shorts, Instagram Reels, Snapchat Spotlight, Reddit-Videofeed (sofort sperren oder Tageskontingent)
 - **Notfallpause**: alle Sperren für einige Minuten aufheben, begrenzte Anzahl pro Tag
 - **Unbesiegbar-Modus**: verschärfen geht immer, lockern nur in einem täglichen Zeitfenster
-- **Schutz**: App-Sperre per Fingerabdruck/PIN, Deinstallationsschutz (Geräteadministrator)
+- **Schutz**: App-Sperre per Fingerabdruck/PIN, Deinstallationsschutz (Geräteadministrator), Manipulationsschutz gegen „Beenden erzwingen“ und das Abschalten der Bedienungshilfe (siehe unten)
 - **Nutzungs-Banner**: kurzer Banner oben bei jedem 10-Minuten-Schritt einer App mit Zeitlimit (Intervall einstellbar), dazu Warnung 5 und 1 Minute bevor ein Limit greift. Wird über die Bedienungshilfe eingeblendet, ohne zusätzliche Berechtigung.
 - **Sicherung**: Import aus Mindful, Export/Import als JSON (Einstellungen, Limits, Gruppen, Verlauf, Korrekturen, Fokus-Sitzungen)
+- **Darstellung**: standardmäßig immer dunkel mit reinem Schwarz (Hintergrund und Flächen #000000, Karten eine Tonstufe dunkler als üblich, Farben vom Hintergrundbild). Unter „Mehr → Darstellung“ kann die App stattdessen dem hellen/dunklen Systemdesign folgen.
+
+### Manipulationsschutz
+
+„Beenden erzwingen“ ist der wirksamste Weg, AppBlocker auszuhebeln: Android schaltet die Bedienungshilfe einer zwangsbeendeten App dauerhaft ab, und die App startet erst wieder, wenn man sie von Hand öffnet. Bis dahin sperrt nichts mehr. Dieselbe Wirkung haben das direkte Abschalten der Bedienungshilfe, der Entzug des Nutzungsdatenzugriffs (keine Zeitlimits mehr) und „Speicher löschen“ (alle Einstellungen weg).
+
+Der Manipulationsschutz (Mehr → Unbesiegbar-Modus & Schutz, standardmäßig an) schließt deshalb im Unbesiegbar-Modus außerhalb des Entsperr-Zeitfensters und während strikter Fokus-Sitzungen sofort diese Seiten von AppBlocker in den Systemeinstellungen:
+
+- App-Info und Akku-Details (dort sind „Beenden erzwingen“, „Speicher löschen“ und „Archivieren“)
+- die Bedienungshilfe-Seite („AppBlocker verwenden“)
+- die Seite „Nutzungsdatenzugriff“, solange der Zugriff erteilt ist
+- mit Deinstallationsschutz die Seite zum Deaktivieren des Geräteadministrators
+
+Die Seiten werden über ihre Texte in der Systemsprache erkannt, die AppBlocker direkt aus der Einstellungen-App liest. App-Infos anderer Apps und die Übersichtslisten bleiben bedienbar. Zusätzlich graut Android „Beenden erzwingen“ und „Speicher löschen“ für aktive Geräteadministratoren selbst aus, der Deinstallationsschutz verstärkt den Manipulationsschutz also.
+
+Grenzen: Gegen ADB (`adb shell am force-stop`, `pm clear`) und den abgesicherten Modus kann eine App sich nicht wehren.
 
 ## Installation auf GrapheneOS
 

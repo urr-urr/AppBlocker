@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Security
@@ -29,6 +30,7 @@ import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
 import io.github.urrurr.appblocker.ui.components.SettingRow
 import io.github.urrurr.appblocker.ui.components.SettingsCard
+import io.github.urrurr.appblocker.ui.components.SwitchRow
 
 @Composable
 fun MoreScreen(nav: NavController) {
@@ -70,12 +72,25 @@ fun MoreScreen(nav: NavController) {
                     )
                 }
             }
+            item { SectionHeader("Darstellung") }
+            item {
+                SettingsCard {
+                    SwitchRow(
+                        title = "Immer dunkel (AMOLED)",
+                        subtitle = if (settings.alwaysDark) "Reines Schwarz, unabhängig vom Systemdesign. Spart auf OLED-Displays Akku."
+                        else "Hell oder dunkel wie das System, dunkel in reinem Schwarz",
+                        icon = Icons.Default.DarkMode,
+                        checked = settings.alwaysDark,
+                        onCheckedChange = { on -> g.settings.update { it.copy(alwaysDark = on) } },
+                    )
+                }
+            }
             item { SectionHeader("Schutz & System") }
             item {
                 SettingsCard {
                     SettingRow(
                         title = "Unbesiegbar-Modus & Schutz",
-                        subtitle = if (settings.invincibleMode) "Aktiv" else "Notfallpause, Erinnerungen, App-Sperre",
+                        subtitle = if (settings.invincibleMode) "Aktiv" else "Manipulationsschutz, Notfallpause, Erinnerungen, App-Sperre",
                         icon = Icons.Default.Shield,
                         onClick = { nav.navigate(Routes.PROTECTION) },
                     )

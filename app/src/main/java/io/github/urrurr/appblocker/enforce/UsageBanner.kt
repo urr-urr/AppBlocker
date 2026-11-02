@@ -2,7 +2,6 @@ package io.github.urrurr.appblocker.enforce
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -19,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.compose.ui.graphics.asAndroidBitmap
 import io.github.urrurr.appblocker.graph
+import io.github.urrurr.appblocker.ui.theme.isAppDark
 
 /**
  * Short banner at the top of the screen (like Mindful's usage reminder), drawn as an
@@ -70,7 +70,7 @@ class UsageBanner(private val service: AccessibilityService) {
 
     private fun build(pkg: String, title: String, subtitle: String): View {
         val ctx: Context = service
-        val dark = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        val dark = isAppDark(ctx)
         val (bg, fg, fgVariant) = colors(ctx, dark)
 
         val card = LinearLayout(ctx).apply {

@@ -3,7 +3,6 @@ package io.github.urrurr.appblocker.ui
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +29,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.ui.theme.AppTheme
+import io.github.urrurr.appblocker.ui.theme.applyWindowStyle
+import io.github.urrurr.appblocker.ui.theme.isAppDark
 
 class MainActivity : FragmentActivity() {
     private var unlocked by mutableStateOf(false)
@@ -38,7 +39,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        applyWindowStyle(isAppDark(this))
         setContent {
             AppTheme {
                 val settings by graph.settings.state.collectAsStateWithLifecycle()

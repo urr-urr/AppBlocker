@@ -17,6 +17,13 @@ object Guard {
     fun canLoosen(s: AppSettings, now: Long = System.currentTimeMillis()): Boolean =
         !s.invincibleMode || s.unlockWindow.contains(Time.minuteOfDay(now))
 
+    /**
+     * True while the system settings that could switch AppBlocker off are off-limits: invincible
+     * mode outside the unlock window, or a strict focus session that may not be ended early.
+     */
+    fun systemSettingsLocked(s: AppSettings, strictFocusRunning: Boolean, now: Long = System.currentTimeMillis()): Boolean =
+        strictFocusRunning || !canLoosen(s, now)
+
     fun lockedMessage(s: AppSettings): String =
         "Unbesiegbar-Modus: Lockern ist nur zwischen ${Format.minuteOfDay(s.unlockWindow.startMin)} " +
             "und ${Format.minuteOfDay(s.unlockWindow.endMin)} Uhr möglich."
@@ -64,6 +71,7 @@ object Guard {
             old.unlockWindowStartMin != new.unlockWindowStartMin ||
             new.unlockWindowLengthMin > old.unlockWindowLengthMin ||
             (old.uninstallProtection && !new.uninstallProtection) ||
+            (old.tamperProtection && !new.tamperProtection) ||
             (old.appLock && !new.appLock) ||
             new.emergencyPausesPerDay > old.emergencyPausesPerDay ||
             new.emergencyPauseMinutes > old.emergencyPauseMinutes ||

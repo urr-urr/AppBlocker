@@ -104,6 +104,11 @@ data class AppSettings(
     val unlockWindowStartMin: Int = 20 * 60,
     val unlockWindowLengthMin: Int = 10,
     val uninstallProtection: Boolean = false,
+    /**
+     * While loosening is locked, the system pages that could switch AppBlocker off (app info
+     * with "force stop", its accessibility and usage access pages) are closed right away.
+     */
+    val tamperProtection: Boolean = true,
     val appLock: Boolean = false,
 
     // Emergency pause
@@ -128,6 +133,9 @@ data class AppSettings(
     val blockedShorts: Set<String> = emptySet(),
     /** Daily allowance for short-form videos in minutes, 0 = block immediately. */
     val shortsAllowanceMin: Int = 0,
+
+    /** Pure black dark design (AMOLED) regardless of the system setting; false = follow the system. */
+    val alwaysDark: Boolean = true,
 ) {
     val unlockWindow: DailyWindow
         get() = DailyWindow(unlockWindowStartMin, (unlockWindowStartMin + unlockWindowLengthMin) % Time.DAY_MINUTES)
@@ -142,6 +150,7 @@ data class AppSettings(
         .put("unlockWindowStartMin", unlockWindowStartMin)
         .put("unlockWindowLengthMin", unlockWindowLengthMin)
         .put("uninstallProtection", uninstallProtection)
+        .put("tamperProtection", tamperProtection)
         .put("appLock", appLock)
         .put("emergencyPausesPerDay", emergencyPausesPerDay)
         .put("emergencyPauseMinutes", emergencyPauseMinutes)
@@ -156,6 +165,7 @@ data class AppSettings(
         .put("blockAdultSites", blockAdultSites)
         .put("blockedShorts", JSONArray(blockedShorts.toList()))
         .put("shortsAllowanceMin", shortsAllowanceMin)
+        .put("alwaysDark", alwaysDark)
 
     companion object {
         fun fromJson(o: JSONObject): AppSettings {
@@ -168,6 +178,7 @@ data class AppSettings(
                 unlockWindowStartMin = o.optInt("unlockWindowStartMin", d.unlockWindowStartMin),
                 unlockWindowLengthMin = o.optInt("unlockWindowLengthMin", d.unlockWindowLengthMin),
                 uninstallProtection = o.optBoolean("uninstallProtection", d.uninstallProtection),
+                tamperProtection = o.optBoolean("tamperProtection", d.tamperProtection),
                 appLock = o.optBoolean("appLock", d.appLock),
                 emergencyPausesPerDay = o.optInt("emergencyPausesPerDay", d.emergencyPausesPerDay),
                 emergencyPauseMinutes = o.optInt("emergencyPauseMinutes", d.emergencyPauseMinutes),
@@ -182,6 +193,7 @@ data class AppSettings(
                 blockAdultSites = o.optBoolean("blockAdultSites", d.blockAdultSites),
                 blockedShorts = o.optJSONArray("blockedShorts").toStringSet(),
                 shortsAllowanceMin = o.optInt("shortsAllowanceMin", d.shortsAllowanceMin),
+                alwaysDark = o.optBoolean("alwaysDark", d.alwaysDark),
             )
         }
     }

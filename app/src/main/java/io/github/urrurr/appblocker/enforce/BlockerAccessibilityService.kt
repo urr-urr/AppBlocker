@@ -1,7 +1,6 @@
 package io.github.urrurr.appblocker.enforce
 
 import android.accessibilityservice.AccessibilityService
-import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -10,19 +9,18 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
 import io.github.urrurr.appblocker.graph
-import io.github.urrurr.appblocker.system.AdminReceiver
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Detects which app is in the foreground and hands it to the [Enforcer]. Also forwards content
- * changes to the [ContentGuard] (websites, short videos) and protects the device admin page
- * while invincible mode is on.
+ * changes to the [ContentGuard] (websites, short videos) and lets the [TamperGuard] close the
+ * system pages that could switch AppBlocker off (force stop, device admin, ...) while locked.
  */
 class BlockerAccessibilityService : AccessibilityService() {
     private val activityCache = ConcurrentHashMap<String, Boolean>()
     private var imePackages: Set<String> = emptySet()
+    private val tamperGuard by lazy { TamperGuard(this) }
 
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -51,6 +49,7 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(screenReceiver) }
+        tamperGuard.stop()
         graph.enforcer.detach(this)
         super.onDestroy()
     }
@@ -63,14 +62,15 @@ class BlockerAccessibilityService : AccessibilityService() {
         when (event.eventType) {
             AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
                 val cls = event.className?.toString()
-                if (cls != null && isForegroundWindow(pkg, cls)) {
-                    if (guardAdminPage(pkg, cls)) return
-                    graph.enforcer.onForegroundChanged(pkg)
-                }
+                if (tamperGuard.onWindowStateChanged(pkg, cls)) return
+                if (cls != null && isForegroundWindow(pkg, cls)) graph.enforcer.onForegroundChanged(pkg)
                 graph.contentGuard.onContentChanged(this, pkg)
             }
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
-            AccessibilityEvent.TYPE_VIEW_SCROLLED -> graph.contentGuard.onContentChanged(this, pkg)
+            AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
+                tamperGuard.onContentChanged(pkg)
+                graph.contentGuard.onContentChanged(this, pkg)
+            }
         }
     }
 
@@ -98,25 +98,6 @@ class BlockerAccessibilityService : AccessibilityService() {
         imePackages = runCatching {
             getSystemService(InputMethodManager::class.java).enabledInputMethodList.map { it.packageName }.toSet()
         }.getOrDefault(emptySet())
-    }
-
-    /**
-     * With invincible mode + uninstall protection the "deactivate device admin" page for this
-     * app is closed immediately (outside the unlock window).
-     */
-    private fun guardAdminPage(pkg: String, cls: String): Boolean {
-        if (!cls.endsWith("DeviceAdminAdd")) return false
-        val s = graph.settings.value
-        if (!s.uninstallProtection || Guard.canLoosen(s)) return false
-        val dpm = getSystemService(DevicePolicyManager::class.java)
-        if (!dpm.isAdminActive(ComponentName(this, AdminReceiver::class.java))) return false
-        val label = applicationInfo.loadLabel(packageManager).toString()
-        val mentionsUs = runCatching { rootInActiveWindow?.findAccessibilityNodeInfosByText(label)?.isNotEmpty() }
-            .getOrNull() ?: true
-        if (!mentionsUs) return false
-        performGlobalAction(GLOBAL_ACTION_HOME)
-        Toast.makeText(this, Guard.lockedMessage(s), Toast.LENGTH_LONG).show()
-        return true
     }
 
     private companion object {

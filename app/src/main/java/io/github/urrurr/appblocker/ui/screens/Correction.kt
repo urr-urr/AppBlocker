@@ -96,7 +96,8 @@ fun AppDaySheet(day: Day, pkg: String, usage: AppDayUsage?, onDismiss: () -> Uni
     var editing by remember { mutableStateOf(false) }
     val excluded = pkg in settings.excludedApps
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // surfaceContainer instead of the default (lowest container), which is near black in AMOLED mode.
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
             Row(Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 AppIcon(pkg, size = 48.dp)

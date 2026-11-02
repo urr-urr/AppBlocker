@@ -45,6 +45,40 @@ class GuardTest {
     }
 
     @Test
+    fun disablingTamperProtectionIsLoosening() {
+        val s = AppSettings(tamperProtection = true)
+        assertTrue(Guard.isLoosening(s, s.copy(tamperProtection = false), focusRunning = false))
+        assertFalse(Guard.isLoosening(s.copy(tamperProtection = false), s, focusRunning = false))
+        // The design is not a restriction.
+        assertFalse(Guard.isLoosening(s, s.copy(alwaysDark = false), focusRunning = false))
+    }
+
+    @Test
+    fun systemSettingsLockedByInvincibleModeOrStrictFocus() {
+        val free = AppSettings(invincibleMode = false)
+        assertFalse(Guard.systemSettingsLocked(free, strictFocusRunning = false))
+        assertTrue(Guard.systemSettingsLocked(free, strictFocusRunning = true))
+        // 00:00-00:01 unlock window, checked at 12:00 local time.
+        val inv = AppSettings(invincibleMode = true, unlockWindowStartMin = 0, unlockWindowLengthMin = 1)
+        val noon = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, 12); set(java.util.Calendar.MINUTE, 0)
+        }.timeInMillis
+        assertTrue(Guard.systemSettingsLocked(inv, strictFocusRunning = false, now = noon))
+    }
+
+    @Test
+    fun newSettingsSurviveBackup() {
+        val s = AppSettings(tamperProtection = false, alwaysDark = false)
+        val back = AppSettings.fromJson(s.toJson())
+        assertFalse(back.tamperProtection)
+        assertFalse(back.alwaysDark)
+        // Older backups without the keys get the defaults.
+        val old = AppSettings.fromJson(org.json.JSONObject())
+        assertTrue(old.tamperProtection)
+        assertTrue(old.alwaysDark)
+    }
+
+    @Test
     fun canLoosenOnlyInsideWindowWhenInvincible() {
         val s = AppSettings(invincibleMode = false)
         assertTrue(Guard.canLoosen(s))

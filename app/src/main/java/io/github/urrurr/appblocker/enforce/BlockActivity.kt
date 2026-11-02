@@ -6,7 +6,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -32,13 +31,15 @@ import androidx.compose.ui.unit.dp
 import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.ui.components.AppIcon
 import io.github.urrurr.appblocker.ui.theme.AppTheme
+import io.github.urrurr.appblocker.ui.theme.applyWindowStyle
+import io.github.urrurr.appblocker.ui.theme.isAppDark
 
 /** Full screen shown instead of a blocked app or website. */
 class BlockActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        applyWindowStyle(isAppDark(this))
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = goHome()
         })
