@@ -31,16 +31,16 @@ class BackupManager(private val context: Context, private val graph: Graph) {
             .put("corrections", JSONArray(db.usage().allCorrections().map { it.toJson() }))
             .put("focusSessions", JSONArray(db.focus().all().map { it.toJson() }))
         context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(root.toString(1).toByteArray()) }
-            ?: error("Datei konnte nicht geschrieben werden")
+            ?: error("Could not write the file")
     }
 
     data class Summary(val limits: Int, val groups: Int, val days: Int, val corrections: Int, val sessions: Int)
 
     suspend fun import(uri: Uri): Summary = withContext(Dispatchers.IO) {
         val text = context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
-            ?: error("Datei konnte nicht gelesen werden")
+            ?: error("Could not read the file")
         val root = JSONObject(text)
-        require(root.optString("format") == FORMAT) { "Keine AppBlocker-Sicherung" }
+        require(root.optString("format") == FORMAT) { "Not an AppBlocker backup" }
         val limits = root.optJSONArray("appLimits").objects().map(::appLimit)
         val groups = root.optJSONArray("groups").objects().map(::group)
         val usage = root.optJSONArray("dailyUsage").objects().map(::dailyUsage)
@@ -70,7 +70,6 @@ class BackupManager(private val context: Context, private val graph: Graph) {
     private fun AppLimit.toJson() = JSONObject()
         .put("packageName", packageName).put("dailyLimitMin", dailyLimitMin).put("launchLimit", launchLimit)
         .put("windowStartMin", windowStartMin).put("windowEndMin", windowEndMin)
-        .put("paused", paused)
 
     private fun appLimit(o: JSONObject) = AppLimit(
         packageName = o.getString("packageName"),
@@ -78,7 +77,6 @@ class BackupManager(private val context: Context, private val graph: Graph) {
         launchLimit = o.optInt("launchLimit"),
         windowStartMin = o.optInt("windowStartMin", -1),
         windowEndMin = o.optInt("windowEndMin", -1),
-        paused = o.optBoolean("paused"),
     )
 
     private fun LimitGroup.toJson() = JSONObject()
@@ -88,7 +86,7 @@ class BackupManager(private val context: Context, private val graph: Graph) {
 
     private fun group(o: JSONObject) = LimitGroup(
         id = o.optLong("id"),
-        name = o.optString("name", "Gruppe"),
+        name = o.optString("name", "Group"),
         dailyLimitMin = o.optInt("dailyLimitMin"),
         windowStartMin = o.optInt("windowStartMin", -1),
         windowEndMin = o.optInt("windowEndMin", -1),

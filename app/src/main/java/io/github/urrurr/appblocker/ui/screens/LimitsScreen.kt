@@ -80,7 +80,7 @@ fun LimitsScreen(nav: NavController) {
                 SettingsCard {
                     if (sorted.isEmpty()) {
                         Text(
-                            "Noch keine App eingeschränkt. Tippe auf „App“, um ein Tageslimit, ein Zeitfenster oder eine Startbegrenzung festzulegen.",
+                            "No app restricted yet. Tap \"App\" to set a daily limit, a time window or a limit on opens.",
                             Modifier.padding(20.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -101,11 +101,11 @@ fun LimitsScreen(nav: NavController) {
             }
 
             item {
-                SectionHeader("Gruppen") {
+                SectionHeader("Groups") {
                     TextButton(onClick = { nav.navigate(Routes.group(0)) }) {
                         Icon(Icons.Default.CreateNewFolder, null)
                         Spacer(Modifier.width(6.dp))
-                        Text("Neu")
+                        Text("New")
                     }
                 }
             }
@@ -113,7 +113,7 @@ fun LimitsScreen(nav: NavController) {
                 SettingsCard {
                     if (groups.isEmpty()) {
                         Text(
-                            "Gruppen teilen sich ein gemeinsames Zeitbudget, z. B. „Social Media“: 45 Min. für Instagram, TikTok und Reddit zusammen.",
+                            "Groups share one time budget, e.g. \"Social media\": 45 min for Instagram, TikTok and Reddit together.",
                             Modifier.padding(20.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -132,27 +132,27 @@ fun LimitsScreen(nav: NavController) {
                 }
             }
 
-            item { SectionHeader("Notfallpause") }
+            item { SectionHeader("Emergency pause") }
             item {
                 InfoCard {
                     val active = emergency.until > now
                     val left = g.emergency.remainingToday(now)
                     Text(
-                        if (active) "Alle Sperren sind noch ${Format.clock(emergency.until - now)} aufgehoben."
-                        else "Hebt alle Sperren für ${settings.emergencyPauseMinutes} Min. auf. Heute noch $left von ${settings.emergencyPausesPerDay}.",
+                        if (active) "All blocks are lifted for another ${Format.clock(emergency.until - now)}."
+                        else "Lifts all blocks for ${settings.emergencyPauseMinutes} min. $left of ${settings.emergencyPausesPerDay} left today.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(Modifier.height(12.dp))
                     if (active) {
-                        OutlinedButton(onClick = { g.emergency.end(); g.enforcer.reevaluate() }) { Text("Pause vorzeitig beenden") }
+                        OutlinedButton(onClick = { g.emergency.end(); g.enforcer.reevaluate() }) { Text("End pause early") }
                     } else {
                         FilledTonalButton(enabled = left > 0, onClick = {
-                            if (g.emergency.start() == null) guard.message("Keine Notfallpausen mehr für heute.")
+                            if (g.emergency.start() == null) guard.message("No emergency pauses left today.")
                         }) {
                             Icon(Icons.Default.Timer, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Notfallpause starten")
+                            Text("Start emergency pause")
                         }
                     }
                 }
@@ -163,7 +163,7 @@ fun LimitsScreen(nav: NavController) {
 
     if (picking) {
         AppPickerDialog(
-            title = "App einschränken",
+            title = "Restrict an app",
             multi = false,
             onDismiss = { picking = false },
             onConfirm = { set -> picking = false; set.firstOrNull()?.let { nav.navigate(Routes.app(it)) } },
@@ -204,7 +204,7 @@ private fun RestrictionRow(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    if (over) "Heute aufgebraucht" else "Heute ${Format.duration(used)} · noch ${Format.duration(limitMs - used)}",
+                    if (over) "Used up today" else "Today ${Format.duration(used)} · ${Format.duration(limitMs - used)} left",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

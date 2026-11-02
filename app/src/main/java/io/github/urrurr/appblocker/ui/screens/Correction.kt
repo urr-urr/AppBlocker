@@ -61,12 +61,12 @@ fun CorrectionDialog(day: Day, pkg: String, current: AppDayUsage?, onDone: () ->
     val measured = current?.rawMs ?: 0L
     val today = Time.today()
     DurationDialog(
-        title = "Nutzung korrigieren",
+        title = "Correct usage",
         message = buildString {
             append("$label · ${Format.day(day)}\n")
-            append("Gemessen: ${Format.duration(measured)}")
-            if (current?.corrected == true) append(" · aktuell gezählt: ${Format.duration(currentMs)}")
-            if (day == today) append("\n\nNutzung nach dem Speichern wird weiterhin dazugezählt.")
+            append("Measured: ${Format.duration(measured)}")
+            if (current?.corrected == true) append(" · currently counted: ${Format.duration(currentMs)}")
+            if (day == today) append("\n\nUsage after saving keeps being added.")
         },
         initialMs = currentMs,
         onDismiss = onDone,
@@ -76,7 +76,7 @@ fun CorrectionDialog(day: Day, pkg: String, current: AppDayUsage?, onDone: () ->
                 scope.launch {
                     g.usage.setCorrection(day, pkg, ms)
                     g.enforcer.reevaluate()
-                    guard.message("$label: ${Format.day(day)} auf ${Format.duration(ms)} korrigiert")
+                    guard.message("$label: ${Format.day(day)} corrected to ${Format.duration(ms)}")
                 }
             }
             onDone()
@@ -110,19 +110,19 @@ fun AppDaySheet(day: Day, pkg: String, usage: AppDayUsage?, onDismiss: () -> Uni
             Spacer(Modifier.height(16.dp))
             Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                 Column {
-                    Text("Gemessen", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Measured", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(Format.duration(usage?.rawMs ?: 0), style = MaterialTheme.typography.titleMedium)
                 }
                 Column {
-                    Text("Gezählt", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Counted", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
-                        Format.duration(usage?.effectiveMs ?: 0) + if (usage?.corrected == true) " (korrigiert)" else "",
+                        Format.duration(usage?.effectiveMs ?: 0) + if (usage?.corrected == true) " (corrected)" else "",
                         style = MaterialTheme.typography.titleMedium,
                         color = if (usage?.corrected == true) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurface,
                     )
                 }
                 Column {
-                    Text("Geöffnet", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Opened", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text("${usage?.launches ?: 0}×", style = MaterialTheme.typography.titleMedium)
                 }
             }
@@ -131,7 +131,7 @@ fun AppDaySheet(day: Day, pkg: String, usage: AppDayUsage?, onDismiss: () -> Uni
                 Button(onClick = { editing = true }) {
                     Icon(Icons.Default.Edit, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Korrigieren")
+                    Text("Correct")
                 }
                 if (usage?.corrected == true) {
                     OutlinedButton(onClick = {
@@ -147,15 +147,15 @@ fun AppDaySheet(day: Day, pkg: String, usage: AppDayUsage?, onDismiss: () -> Uni
                     }) {
                         Icon(Icons.Default.Restore, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Messwert")
+                        Text("Measured value")
                     }
                 }
             }
             Spacer(Modifier.height(8.dp))
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SwitchRow(
-                title = "In Gesamtzeit zählen",
-                subtitle = if (excluded) "Ausgeschlossen – an allen Tagen nicht in der Gesamtzeit" else "Zählt zur täglichen Bildschirmzeit",
+                title = "Count in total",
+                subtitle = if (excluded) "Excluded, not in the total on any day" else "Counted in daily screen time",
                 checked = !excluded,
                 onCheckedChange = { include ->
                     g.settings.update {
@@ -163,7 +163,7 @@ fun AppDaySheet(day: Day, pkg: String, usage: AppDayUsage?, onDismiss: () -> Uni
                     }
                 },
             )
-            TextButton(onClick = onOpenApp, modifier = Modifier.padding(horizontal = 12.dp)) { Text("App-Details & Limits") }
+            TextButton(onClick = onOpenApp, modifier = Modifier.padding(horizontal = 12.dp)) { Text("App details & limits") }
         }
     }
     if (editing) {

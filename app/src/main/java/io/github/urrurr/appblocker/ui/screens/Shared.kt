@@ -60,14 +60,13 @@ fun <T> rememberOnResume(check: () -> T): T {
 }
 
 fun limitSummary(limit: AppLimit?): String {
-    if (limit == null) return "Keine Einschränkungen"
+    if (limit == null) return "No restrictions"
     val parts = buildList {
-        if (limit.paused) add("Pausiert")
         if (limit.dailyLimitMin > 0) add("Limit ${Format.duration(limit.dailyLimitMin * 60_000L)}")
-        if (limit.launchLimit > 0) add("max. ${limit.launchLimit}× öffnen")
+        if (limit.launchLimit > 0) add("max. ${limit.launchLimit}× opens")
         limit.window?.let { add("${Format.minuteOfDay(it.startMin)}–${Format.minuteOfDay(it.endMin)}") }
     }
-    return parts.joinToString(" · ").ifEmpty { "Keine Einschränkungen" }
+    return parts.joinToString(" · ").ifEmpty { "No restrictions" }
 }
 
 fun groupSummary(group: LimitGroup): String {
@@ -75,7 +74,7 @@ fun groupSummary(group: LimitGroup): String {
         add("${group.packages.size} Apps")
         if (group.dailyLimitMin > 0) add("Limit ${Format.duration(group.dailyLimitMin * 60_000L)}")
         group.window?.let { add("${Format.minuteOfDay(it.startMin)}–${Format.minuteOfDay(it.endMin)}") }
-        if (!group.enabled) add("deaktiviert")
+        if (!group.enabled) add("disabled")
     }
     return parts.joinToString(" · ")
 }

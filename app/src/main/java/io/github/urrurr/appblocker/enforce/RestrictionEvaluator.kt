@@ -5,15 +5,14 @@ import io.github.urrurr.appblocker.data.AppLimit
 import io.github.urrurr.appblocker.data.LimitGroup
 
 enum class BlockReason(val title: String) {
-    FOCUS("Fokus-Sitzung läuft"),
-    BEDTIME("Schlafenszeit"),
-    PAUSED("App pausiert"),
-    APP_WINDOW("Außerhalb der erlaubten Zeit"),
-    GROUP_WINDOW("Außerhalb der erlaubten Zeit der Gruppe"),
-    APP_LIMIT("Tageslimit erreicht"),
-    GROUP_LIMIT("Gruppenlimit erreicht"),
-    LAUNCH_LIMIT("Maximale Starts erreicht"),
-    WEBSITE("Website blockiert"),
+    FOCUS("Focus session running"),
+    BEDTIME("Bedtime"),
+    APP_WINDOW("Outside the allowed time"),
+    GROUP_WINDOW("Outside the group's allowed time"),
+    APP_LIMIT("Daily limit reached"),
+    GROUP_LIMIT("Group limit reached"),
+    LAUNCH_LIMIT("Maximum opens reached"),
+    WEBSITE("Website blocked"),
 }
 
 data class Verdict(
@@ -51,7 +50,6 @@ object RestrictionEvaluator {
     ): Verdict {
         val activeGroups = groups.filter { it.enabled && pkg in it.packages }
 
-        if (limit?.paused == true) return Verdict(BlockReason.PAUSED)
         limit?.window?.let { if (!it.contains(minuteOfDay)) return Verdict(BlockReason.APP_WINDOW) }
         for (g in activeGroups) {
             g.window?.let { if (!it.contains(minuteOfDay)) return Verdict(BlockReason.GROUP_WINDOW, g.name) }

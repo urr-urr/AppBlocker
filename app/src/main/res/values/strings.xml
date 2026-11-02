@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AppBlocker</string>
-    <string name="tile_focus">Fokus</string>
-    <string name="accessibility_description">Erkennt, welche App im Vordergrund ist, um Zeitlimits, Fokus-Sitzungen, Schlafenszeit sowie Website- und Kurzvideo-Sperren durchzusetzen. AppBlocker speichert oder überträgt dabei keine Bildschirminhalte.</string>
+    <string name="tile_focus">Focus</string>
+    <string name="accessibility_description">Detects which app is in the foreground to enforce time limits, focus sessions, bedtime and website and short video blocking. AppBlocker does not store or transmit any screen content.</string>
 </resources>

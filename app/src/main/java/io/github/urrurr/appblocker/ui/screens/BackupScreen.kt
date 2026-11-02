@@ -44,23 +44,23 @@ fun BackupScreen(nav: NavController) {
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
             runCatching { manager.export(uri) }
-                .onSuccess { guard.message("Sicherung gespeichert") }
-                .onFailure { guard.message("Export fehlgeschlagen: ${it.message}") }
+                .onSuccess { guard.message("Backup saved") }
+                .onFailure { guard.message("Export failed: ${it.message}") }
         }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         pendingImport = uri
     }
 
-    ScreenScaffold(title = "Sicherung", onBack = { nav.popBackStack() }) { padding ->
+    ScreenScaffold(title = "Backup", onBack = { nav.popBackStack() }) { padding ->
         LazyColumn(contentPadding = padding) {
-            item { io.github.urrurr.appblocker.ui.components.SectionHeader("Von Mindful wechseln") }
+            item { io.github.urrurr.appblocker.ui.components.SectionHeader("Switching from Mindful") }
             item { SettingsCard { MindfulImportRow() } }
-            item { io.github.urrurr.appblocker.ui.components.SectionHeader("AppBlocker-Sicherung") }
+            item { io.github.urrurr.appblocker.ui.components.SectionHeader("AppBlocker backup") }
             item {
                 Text(
-                    "Die Sicherung enthält Einstellungen, Limits, Gruppen, den gespeicherten Nutzungsverlauf, " +
-                        "deine Korrekturen und Fokus-Sitzungen als JSON-Datei.",
+                    "The backup contains settings, limits, groups, the stored usage history, " +
+                        "your corrections and focus sessions as a JSON file.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
@@ -69,14 +69,14 @@ fun BackupScreen(nav: NavController) {
             item {
                 SettingsCard {
                     SettingRow(
-                        title = "Exportieren",
-                        subtitle = "Sicherungsdatei erstellen",
+                        title = "Export",
+                        subtitle = "Create a backup file",
                         icon = Icons.Default.Upload,
                         onClick = { exportLauncher.launch("appblocker-${Time.date(Time.today())}.json") },
                     )
                     SettingRow(
-                        title = "Importieren",
-                        subtitle = "Ersetzt Limits, Gruppen, Korrekturen und Einstellungen",
+                        title = "Import",
+                        subtitle = "Replaces limits, groups, corrections and settings",
                         icon = Icons.Default.Download,
                         onClick = {
                             guard.run(g.settings.value.invincibleMode) { importLauncher.launch(arrayOf("application/json", "*/*")) }
@@ -89,10 +89,10 @@ fun BackupScreen(nav: NavController) {
 
     pendingImport?.let { uri ->
         ConfirmDialog(
-            title = "Sicherung importieren?",
-            text = "Aktuelle Limits, Gruppen, Korrekturen, Fokus-Verlauf und Einstellungen werden ersetzt. " +
-                "Gespeicherte Nutzungstage werden ergänzt.",
-            confirmLabel = "Importieren",
+            title = "Import backup?",
+            text = "Current limits, groups, corrections, focus history and settings will be replaced. " +
+                "Stored usage days are merged.",
+            confirmLabel = "Import",
             onDismiss = { pendingImport = null },
             onConfirm = {
                 pendingImport = null
@@ -103,10 +103,10 @@ fun BackupScreen(nav: NavController) {
                 scope.launch {
                     runCatching { manager.import(uri) }
                         .onSuccess {
-                            guard.message("Importiert: ${it.limits} Limits, ${it.groups} Gruppen, ${it.days} Tage, ${it.corrections} Korrekturen")
+                            guard.message("Imported: ${it.limits} limits, ${it.groups} groups, ${it.days} days, ${it.corrections} corrections")
                             g.enforcer.reevaluate()
                         }
-                        .onFailure { guard.message("Import fehlgeschlagen: ${it.message}") }
+                        .onFailure { guard.message("Import failed: ${it.message}") }
                 }
             },
         )

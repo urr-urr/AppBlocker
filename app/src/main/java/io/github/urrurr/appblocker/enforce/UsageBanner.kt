@@ -13,17 +13,13 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.compose.ui.graphics.asAndroidBitmap
-import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.ui.theme.isAppDark
 
 /**
- * Short banner at the top of the screen (like Mindful's usage reminder), drawn as an
- * accessibility overlay: no "display over other apps" permission needed, never takes touches
- * or focus, fades out after a few seconds.
+ * Small pill at the top of the screen with today's usage ("20 min"), drawn as an accessibility
+ * overlay: no "display over other apps" permission needed, never takes touches or focus, fades
+ * out after a few seconds.
  */
 class UsageBanner(private val service: AccessibilityService) {
     private val wm = service.getSystemService(WindowManager::class.java)
@@ -31,11 +27,11 @@ class UsageBanner(private val service: AccessibilityService) {
     private var current: View? = null
     private val hide = Runnable { dismiss(animated = true) }
 
-    fun show(pkg: String, title: String, subtitle: String) {
+    fun show(text: String) {
         dismiss(animated = false)
-        val view = runCatching { build(pkg, title, subtitle) }.getOrNull() ?: return
+        val view = runCatching { build(text) }.getOrNull() ?: return
         val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
@@ -43,16 +39,16 @@ class UsageBanner(private val service: AccessibilityService) {
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            gravity = Gravity.TOP
-            y = statusBarHeight() + dp(8)
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = statusBarHeight() + dp(4)
             if (Build.VERSION.SDK_INT >= 30) fitInsetsTypes = 0
             windowAnimations = 0
         }
         if (runCatching { wm.addView(view, params) }.isFailure) return
         current = view
         view.alpha = 0f
-        view.translationY = -dp(24).toFloat()
-        view.animate().alpha(1f).translationY(0f).setDuration(250).start()
+        view.translationY = -dp(16).toFloat()
+        view.animate().alpha(1f).translationY(0f).setDuration(200).start()
         main.postDelayed(hide, VISIBLE_MS)
     }
 
@@ -61,70 +57,45 @@ class UsageBanner(private val service: AccessibilityService) {
         val view = current ?: return
         current = null
         if (animated) {
-            view.animate().alpha(0f).translationY(-dp(24).toFloat()).setDuration(250)
+            view.animate().alpha(0f).translationY(-dp(16).toFloat()).setDuration(200)
                 .withEndAction { runCatching { wm.removeView(view) } }.start()
         } else {
             runCatching { wm.removeView(view) }
         }
     }
 
-    private fun build(pkg: String, title: String, subtitle: String): View {
+    private fun build(text: String): View {
         val ctx: Context = service
-        val dark = isAppDark(ctx)
-        val (bg, fg, fgVariant) = colors(ctx, dark)
-
-        val card = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(12), dp(20), dp(12))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(24).toFloat()
-                setColor(bg)
-            }
-            elevation = dp(6).toFloat()
-        }
-        service.graph.apps.icon(pkg)?.let { icon ->
-            card.addView(
-                ImageView(ctx).apply { setImageBitmap(icon.asAndroidBitmap()) },
-                LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginEnd = dp(14) },
-            )
-        }
-        val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-        texts.addView(TextView(ctx).apply {
-            text = title
+        val (bg, fg) = colors(ctx, isAppDark(ctx))
+        val pill = TextView(ctx).apply {
+            this.text = text
             setTextColor(fg)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             maxLines = 1
-        })
-        texts.addView(TextView(ctx).apply {
-            text = subtitle
-            setTextColor(fgVariant)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            maxLines = 1
-        })
-        card.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-
-        // Wrapper gives the card side margins and room for its shadow.
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(50).toFloat()
+                setColor(bg)
+            }
+            elevation = dp(3).toFloat()
+        }
+        // Wrapper leaves room for the shadow.
         return FrameLayout(ctx).apply {
-            setPadding(dp(12), dp(4), dp(12), dp(12))
+            setPadding(dp(6), dp(2), dp(6), dp(6))
             clipToPadding = false
-            addView(card, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+            addView(pill, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT))
         }
     }
 
-    /** Background, text and secondary text color; Material You colors where available. */
-    private fun colors(ctx: Context, dark: Boolean): Triple<Int, Int, Int> {
+    /** Background and text color; Material You colors where available. */
+    private fun colors(ctx: Context, dark: Boolean): Pair<Int, Int> {
         if (Build.VERSION.SDK_INT >= 31) {
             fun c(id: Int) = ctx.getColor(id)
-            return if (dark) Triple(
-                c(android.R.color.system_neutral1_800), c(android.R.color.system_neutral1_50), c(android.R.color.system_accent1_200),
-            ) else Triple(
-                c(android.R.color.system_neutral1_50), c(android.R.color.system_neutral1_900), c(android.R.color.system_accent1_600),
-            )
+            return if (dark) c(android.R.color.system_neutral1_800) to c(android.R.color.system_neutral1_50)
+            else c(android.R.color.system_neutral1_50) to c(android.R.color.system_neutral1_900)
         }
-        return if (dark) Triple(0xFF2B312A.toInt(), 0xFFE1E4DB.toInt(), 0xFFA1D39A.toInt())
-        else Triple(0xFFEFF3E8.toInt(), 0xFF191D17.toInt(), 0xFF3B6939.toInt())
+        return if (dark) 0xFF2B312A.toInt() to 0xFFE1E4DB.toInt() else 0xFFEFF3E8.toInt() to 0xFF191D17.toInt()
     }
 
     private fun statusBarHeight(): Int {
@@ -138,6 +109,6 @@ class UsageBanner(private val service: AccessibilityService) {
     private fun dp(v: Int): Int = (v * service.resources.displayMetrics.density).toInt()
 
     private companion object {
-        const val VISIBLE_MS = 4_500L
+        const val VISIBLE_MS = 3_000L
     }
 }

@@ -68,4 +68,19 @@ class EffectiveUsageTest {
         assertEquals(0, day.totalMs)
         assertEquals(5 * min, day.app("a")!!.effectiveMs)
     }
+
+    @Test
+    fun averageSkipsDaysWithoutDataButCountsUnusedDays() {
+        fun day(d: Long, vararg usage: Pair<String, Long>) =
+            EffectiveUsage.buildDay(d, usage.map { DailyUsage(d, it.first, it.second) }, emptyList(), emptySet())
+        val days = listOf(
+            day(1), // before installation: no data at all
+            day(2, "a" to 30 * min, "b" to 10 * min),
+            day(3, "b" to 20 * min), // "a" not used: counts as 0
+            day(4, "a" to 60 * min),
+        )
+        assertEquals(30 * min, EffectiveUsage.averagePerDay(days) { it.app("a")?.effectiveMs ?: 0L })
+        assertEquals(40 * min, EffectiveUsage.averagePerDay(days) { it.totalMs })
+        assertEquals(null, EffectiveUsage.averagePerDay(listOf(day(1))) { it.totalMs })
+    }
 }

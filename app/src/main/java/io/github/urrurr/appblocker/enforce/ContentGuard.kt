@@ -75,8 +75,8 @@ class ContentGuard(private val graph: Graph) {
         if (now - lastBlockAt < 1_000) return
         lastBlockAt = now
         service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-        val msg = if (allowance > 0) "${platform.label}: Tageskontingent von ${Format.duration(allowance)} aufgebraucht"
-        else "${platform.label} ist blockiert"
+        val msg = if (allowance > 0) "${platform.label}: daily allowance of ${Format.duration(allowance)} used up"
+        else "${platform.label} is blocked"
         Toast.makeText(service, msg, Toast.LENGTH_SHORT).show()
     }
 

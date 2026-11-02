@@ -56,18 +56,18 @@ fun ContentScreen(nav: NavController) {
         guard.run(Guard.isLoosening(settings, new, running)) { g.settings.update(transform) }
     }
 
-    ScreenScaffold(title = "Websites & Kurzvideos", onBack = { nav.popBackStack() }) { padding ->
+    ScreenScaffold(title = "Websites & short videos", onBack = { nav.popBackStack() }) { padding ->
         LazyColumn(contentPadding = padding) {
             item {
                 Text(
-                    "Funktioniert über die Bedienungshilfe: Die Adresszeile unterstützter Browser (u. a. Vanadium, " +
-                        "Chromium, Firefox/Fennec/IronFox, Brave, DuckDuckGo) bzw. die Kurzvideo-Ansicht der Apps wird erkannt.",
+                    "Works through the accessibility service: it recognizes the address bar of supported browsers (including " +
+                        "Vanadium, Chromium, Firefox/Fennec/IronFox, Brave, DuckDuckGo) and the short video view of the apps.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
                 )
             }
-            item { SectionHeader("Kurzvideos") }
+            item { SectionHeader("Short videos") }
             item {
                 SettingsCard {
                     ShortsPlatform.entries.forEach { p ->
@@ -82,9 +82,9 @@ fun ContentScreen(nav: NavController) {
                     }
                     val used = g.contentGuard.shortsUsedToday()
                     SettingRow(
-                        title = "Tägliches Kontingent",
-                        subtitle = if (settings.shortsAllowanceMin == 0) "Keins – sofort sperren"
-                        else "${Format.duration(settings.shortsAllowanceMin * 60_000L)} pro Tag · heute genutzt: ${Format.duration(used)}",
+                        title = "Daily allowance",
+                        subtitle = if (settings.shortsAllowanceMin == 0) "None, block immediately"
+                        else "${Format.duration(settings.shortsAllowanceMin * 60_000L)} per day · used today: ${Format.duration(used)}",
                         icon = Icons.Default.HourglassBottom,
                         onClick = { editAllowance = true },
                     )
@@ -95,8 +95,8 @@ fun ContentScreen(nav: NavController) {
             item {
                 SettingsCard {
                     SwitchRow(
-                        title = "Erotik-Websites sperren",
-                        subtitle = "Integrierte Liste und Schlüsselwörter",
+                        title = "Block adult websites",
+                        subtitle = "Built-in list and keywords",
                         icon = Icons.Default.NoAdultContent,
                         checked = settings.blockAdultSites,
                         onCheckedChange = { on -> save { it.copy(blockAdultSites = on) } },
@@ -107,13 +107,13 @@ fun ContentScreen(nav: NavController) {
                             icon = Icons.Default.Language,
                             trailing = {
                                 IconButton(onClick = { save { it.copy(blockedWebsites = it.blockedWebsites - domain) } }) {
-                                    Icon(Icons.Default.Delete, "Entfernen")
+                                    Icon(Icons.Default.Delete, "Remove")
                                 }
                             },
                         )
                     }
                     SettingRow(
-                        title = "Website hinzufügen",
+                        title = "Add website",
                         icon = Icons.Default.Add,
                         onClick = { adding = true },
                         trailing = null,
@@ -126,8 +126,8 @@ fun ContentScreen(nav: NavController) {
 
     if (adding) {
         TextInputDialog(
-            title = "Website sperren",
-            label = "z. B. youtube.com",
+            title = "Block website",
+            label = "e.g. youtube.com",
             onDismiss = { adding = false },
             validate = { Browsers.normalizeDomain(it) != null },
             onConfirm = { input ->
@@ -138,12 +138,12 @@ fun ContentScreen(nav: NavController) {
     }
     if (editAllowance) {
         DurationDialog(
-            title = "Kontingent pro Tag",
-            message = "Wie lange dürfen Kurzvideos insgesamt pro Tag geschaut werden?",
+            title = "Allowance per day",
+            message = "How long may short videos be watched per day in total?",
             initialMs = settings.shortsAllowanceMin * 60_000L,
             maxHours = 4,
             presetsMin = listOf(5, 10, 15, 30),
-            noneLabel = "Kein Kontingent (sofort sperren)",
+            noneLabel = "No allowance (block immediately)",
             onDismiss = { editAllowance = false },
             onConfirm = { ms -> editAllowance = false; save { it.copy(shortsAllowanceMin = (ms / 60_000).toInt()) } },
         )

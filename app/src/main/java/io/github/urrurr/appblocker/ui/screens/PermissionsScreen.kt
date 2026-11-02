@@ -64,39 +64,39 @@ private fun permissionItems(): Pair<List<PermissionItem>, List<PermissionItem>> 
     val notificationsNow = remember(refresh, state) { Permissions.notifications(context) }
     val required = listOf(
         PermissionItem(
-            "Nutzungsdatenzugriff",
-            "Misst die Bildschirmzeit pro App. Ohne diese Berechtigung gibt es keine Statistik und keine Zeitlimits.",
+            "Usage access",
+            "Measures screen time per app. Without this permission there are no stats and no time limits.",
             Icons.Default.QueryStats, state[0],
         ) { Permissions.open(context, Permissions.usageAccessIntent(context)) },
         PermissionItem(
-            "Bedienungshilfe",
-            "Erkennt, welche App geöffnet wird, und sperrt sie bei Bedarf. Auch für Website- und Kurzvideo-Sperre nötig. " +
-                "Es werden keine Inhalte gespeichert oder übertragen.\n\nIst der Eintrag ausgegraut: App-Info → ⋮ → " +
-                "„Eingeschränkte Einstellungen zulassen“ (betrifft per Browser/Datei installierte APKs).",
+            "Accessibility service",
+            "Detects which app is opened and blocks it if needed. Also required for blocking websites and short videos. " +
+                "No content is stored or transmitted.\n\nIf the entry is greyed out: App info → ⋮ → " +
+                "\"Allow restricted settings\" (affects APKs installed from a browser or file).",
             Icons.Default.AccessibilityNew, state[1],
         ) { Permissions.open(context, Permissions.accessibilityIntent()) },
     )
     val optional = listOf(
         PermissionItem(
-            "Benachrichtigungen",
-            "Zeigt den Timer einer laufenden Fokus-Sitzung an.",
+            "Notifications",
+            "Shows the timer of a running focus session.",
             Icons.Default.Notifications, notificationsNow,
         ) {
             if (Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         },
         PermissionItem(
-            "„Nicht stören“-Zugriff",
-            "Damit Fokus und Schlafenszeit „Nicht stören“ ein- und ausschalten können.",
+            "Do Not Disturb access",
+            "So that focus and bedtime can turn Do Not Disturb on and off.",
             Icons.Default.DoNotDisturbOn, state[3],
         ) { Permissions.open(context, Permissions.dndIntent()) },
         PermissionItem(
-            "Exakte Alarme",
-            "Pünktlicher Start/Ende der Schlafenszeit und von Fokus-Sitzungen.",
+            "Exact alarms",
+            "Bedtime and focus sessions start and end on time.",
             Icons.Default.Alarm, state[4],
         ) { Permissions.open(context, Permissions.exactAlarmIntent(context)) },
         PermissionItem(
-            "Akku-Optimierung ausnehmen",
-            "Verhindert, dass das System AppBlocker im Hintergrund beendet.",
+            "Exempt from battery optimization",
+            "Prevents the system from stopping AppBlocker in the background.",
             Icons.Default.BatteryChargingFull, state[5],
         ) { Permissions.open(context, Permissions.batteryIntent(context)) },
     )
@@ -115,7 +115,7 @@ private fun LazyListScope.permissionList(items: List<PermissionItem>) {
                     trailing = {
                         Icon(
                             if (p.granted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                            if (p.granted) "Erteilt" else "Fehlt",
+                            if (p.granted) "Granted" else "Missing",
                             tint = if (p.granted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                         )
                     },
@@ -128,9 +128,9 @@ private fun LazyListScope.permissionList(items: List<PermissionItem>) {
 @Composable
 fun PermissionsScreen(onBack: () -> Unit) {
     val (required, optional) = permissionItems()
-    ScreenScaffold(title = "Berechtigungen", onBack = onBack) { padding ->
+    ScreenScaffold(title = "Permissions", onBack = onBack) { padding ->
         LazyColumn(contentPadding = padding) {
-            item { SectionHeader("Erforderlich") }
+            item { SectionHeader("Required") }
             permissionList(required)
             item { SectionHeader("Optional") }
             permissionList(optional)
@@ -147,27 +147,27 @@ fun OnboardingScreen(onDone: () -> Unit) {
             LazyColumn(Modifier.weight(1f)) {
                 item {
                     Column(Modifier.padding(24.dp)) {
-                        Text("Willkommen bei AppBlocker", style = MaterialTheme.typography.headlineMedium)
+                        Text("Welcome to AppBlocker", style = MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "Bildschirmzeit verstehen, Limits setzen, fokussiert bleiben. Alles bleibt auf deinem Gerät – " +
-                                "keine Konten, kein Tracking, keine Google-Dienste.",
+                            "Understand your screen time, set limits, stay focused. Everything stays on your device: " +
+                                "no accounts, no tracking, no Google services.",
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-                item { SectionHeader("Von Mindful wechseln?") }
+                item { SectionHeader("Switching from Mindful?") }
                 item { SettingsCard { MindfulImportRow() } }
                 item {
                     InfoCard {
                         Text(
-                            "Gib zuerst die zwei erforderlichen Berechtigungen. Alles andere kannst du später unter „Mehr → Berechtigungen“ erledigen.",
+                            "First grant the two required permissions. Everything else can be done later under \"More → Permissions\".",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
-                item { SectionHeader("Erforderlich") }
+                item { SectionHeader("Required") }
                 permissionList(required)
                 item { SectionHeader("Optional") }
                 permissionList(optional)
@@ -175,7 +175,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
             Button(
                 onClick = onDone,
                 modifier = Modifier.fillMaxWidth().padding(16.dp).height(52.dp),
-            ) { Text(if (required.all { it.granted }) "Los geht's" else "Später einrichten") }
+            ) { Text(if (required.all { it.granted }) "Let's go" else "Set up later") }
         }
     }
 }

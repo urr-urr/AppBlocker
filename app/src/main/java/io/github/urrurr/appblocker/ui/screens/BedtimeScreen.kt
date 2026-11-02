@@ -64,14 +64,14 @@ fun BedtimeScreen(nav: NavController) {
         }
     }
 
-    ScreenScaffold(title = "Schlafenszeit", onBack = { nav.popBackStack() }) { padding ->
+    ScreenScaffold(title = "Bedtime", onBack = { nav.popBackStack() }) { padding ->
         LazyColumn(contentPadding = padding) {
             item {
                 InfoCard {
                     Text(
-                        if (cfg.isActive(now)) "Schlafenszeit ist gerade aktiv 🌙"
-                        else if (cfg.enabled) "Nächster Beginn: ${cfg.nextStart(now)?.let { Format.dayShort(Time.dayOf(it)) + " " + Format.time(it) } ?: "–"}"
-                        else "Sperrt ausgewählte Apps nachts und schaltet auf Wunsch „Nicht stören“ ein.",
+                        if (cfg.isActive(now)) "Bedtime is active right now 🌙"
+                        else if (cfg.enabled) "Next start: ${cfg.nextStart(now)?.let { Format.dayShort(Time.dayOf(it)) + " " + Format.time(it) } ?: "–"}"
+                        else "Blocks selected apps at night and optionally turns on Do Not Disturb.",
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
@@ -79,26 +79,26 @@ fun BedtimeScreen(nav: NavController) {
             item {
                 SettingsCard {
                     SwitchRow(
-                        title = "Schlafenszeit aktiv",
+                        title = "Bedtime on",
                         icon = Icons.Default.Bedtime,
                         checked = cfg.enabled,
                         onCheckedChange = { save(cfg.copy(enabled = it)) },
                     )
                     SettingRow(
-                        title = "Beginn",
-                        subtitle = Format.minuteOfDay(cfg.startMin) + " Uhr",
+                        title = "Start",
+                        subtitle = Format.minuteOfDay(cfg.startMin),
                         icon = Icons.Default.AlarmOn,
                         onClick = { editStart = true },
                     )
                     SettingRow(
-                        title = "Ende",
-                        subtitle = Format.minuteOfDay(cfg.endMin) + " Uhr" + if (cfg.endMin <= cfg.startMin) " (am Folgetag)" else "",
+                        title = "End",
+                        subtitle = Format.minuteOfDay(cfg.endMin) + if (cfg.endMin <= cfg.startMin) " (next day)" else "",
                         icon = Icons.Default.WbSunny,
                         onClick = { editEnd = true },
                     )
                 }
             }
-            item { SectionHeader("Tage (an denen die Schlafenszeit beginnt)") }
+            item { SectionHeader("Days (on which bedtime starts)") }
             item {
                 FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     (0..6).forEach { i ->
@@ -110,18 +110,18 @@ fun BedtimeScreen(nav: NavController) {
                     }
                 }
             }
-            item { SectionHeader("Während der Schlafenszeit") }
+            item { SectionHeader("During bedtime") }
             item {
                 SettingsCard {
                     SettingRow(
-                        title = "Gesperrte Apps",
-                        subtitle = if (cfg.apps.isEmpty()) "Keine ausgewählt" else "${cfg.apps.size} Apps",
+                        title = "Blocked apps",
+                        subtitle = if (cfg.apps.isEmpty()) "None selected" else "${cfg.apps.size} apps",
                         icon = Icons.Default.Apps,
                         onClick = { pickApps = true },
                     )
                     SwitchRow(
-                        title = "„Nicht stören“ einschalten",
-                        subtitle = if (hasDnd) null else "Erfordert Zugriff auf „Nicht stören“",
+                        title = "Turn on Do Not Disturb",
+                        subtitle = if (hasDnd) null else "Requires Do Not Disturb access",
                         icon = Icons.Default.DoNotDisturbOn,
                         checked = cfg.dnd && hasDnd,
                         onCheckedChange = { on ->
@@ -133,8 +133,8 @@ fun BedtimeScreen(nav: NavController) {
             if (cfg.dnd && !hasAlarms) {
                 item {
                     SettingRow(
-                        title = "Exakte Alarme erlauben",
-                        subtitle = "Damit „Nicht stören“ pünktlich startet und endet",
+                        title = "Allow exact alarms",
+                        subtitle = "So that Do Not Disturb starts and ends on time",
                         onClick = { Permissions.open(context, Permissions.exactAlarmIntent(context)) },
                     )
                 }
@@ -144,14 +144,14 @@ fun BedtimeScreen(nav: NavController) {
     }
 
     if (editStart) {
-        TimeOfDayDialog("Beginn", cfg.startMin, onDismiss = { editStart = false }) { editStart = false; save(cfg.copy(startMin = it)) }
+        TimeOfDayDialog("Start", cfg.startMin, onDismiss = { editStart = false }) { editStart = false; save(cfg.copy(startMin = it)) }
     }
     if (editEnd) {
-        TimeOfDayDialog("Ende", cfg.endMin, onDismiss = { editEnd = false }) { editEnd = false; save(cfg.copy(endMin = it)) }
+        TimeOfDayDialog("End", cfg.endMin, onDismiss = { editEnd = false }) { editEnd = false; save(cfg.copy(endMin = it)) }
     }
     if (pickApps) {
         AppPickerDialog(
-            title = "Während Schlafenszeit sperren",
+            title = "Block during bedtime",
             initial = cfg.apps,
             onDismiss = { pickApps = false },
             onConfirm = { pickApps = false; save(cfg.copy(apps = it)) },

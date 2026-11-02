@@ -60,13 +60,13 @@ fun ExcludedAppsScreen(nav: NavController) {
         it.copy(excludedApps = if (exclude) it.excludedApps + pkg else it.excludedApps - pkg)
     }
 
-    ScreenScaffold(title = "Ausgeschlossene Apps", onBack = { nav.popBackStack() }) { padding ->
+    ScreenScaffold(title = "Excluded apps", onBack = { nav.popBackStack() }) { padding ->
         LazyColumn(contentPadding = padding) {
             item {
                 Text(
-                    "Ausgeschlossene Apps zählen an keinem Tag zur Gesamtbildschirmzeit – weder heute noch rückwirkend " +
-                        "in Verlauf, Wochendiagramm und Durchschnitt. Ihre eigene Nutzung bleibt auf der App-Seite sichtbar, " +
-                        "Limits gelten weiterhin.",
+                    "Excluded apps never count towards total screen time, neither today nor retroactively " +
+                        "in history, weekly chart and average. Their own usage stays visible on the app page, " +
+                        "limits still apply.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp),
@@ -76,15 +76,15 @@ fun ExcludedAppsScreen(nav: NavController) {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
-                    placeholder = { Text("App suchen") }, singleLine = true,
+                    placeholder = { Text("Search apps") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                 )
             }
-            item { SectionHeader("Ausgeschlossen (${excluded.size})") }
+            item { SectionHeader("Excluded (${excluded.size})") }
             item {
                 SettingsCard {
                     if (excluded.isEmpty()) {
-                        Text("Keine", Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("None", Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     excluded.forEach { (pkg, label) ->
                         AppRow(pkg, label, onClick = { toggle(pkg, false) }, trailing = {
@@ -93,7 +93,7 @@ fun ExcludedAppsScreen(nav: NavController) {
                     }
                 }
             }
-            item { SectionHeader("Werden gezählt") }
+            item { SectionHeader("Counted") }
             item {
                 SettingsCard {
                     included.forEach { (pkg, label) ->

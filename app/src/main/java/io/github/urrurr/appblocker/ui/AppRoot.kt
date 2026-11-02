@@ -73,11 +73,11 @@ object Routes {
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab(Routes.TODAY, "Heute", Icons.Default.Today),
-    Tab(Routes.STATS, "Statistik", Icons.Default.BarChart),
+    Tab(Routes.TODAY, "Today", Icons.Default.Today),
+    Tab(Routes.STATS, "Stats", Icons.Default.BarChart),
     Tab(Routes.LIMITS, "Limits", Icons.Default.HourglassBottom),
-    Tab(Routes.FOCUS, "Fokus", Icons.Default.CenterFocusStrong),
-    Tab(Routes.MORE, "Mehr", Icons.Default.MoreHoriz),
+    Tab(Routes.FOCUS, "Focus", Icons.Default.CenterFocusStrong),
+    Tab(Routes.MORE, "More", Icons.Default.MoreHoriz),
 )
 
 /** UI helper that refuses loosening actions while invincible mode is locked. */

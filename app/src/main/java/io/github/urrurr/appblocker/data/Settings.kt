@@ -89,7 +89,7 @@ enum class ShortsPlatform(val label: String) {
     YOUTUBE_SHORTS("YouTube Shorts"),
     INSTAGRAM_REELS("Instagram Reels"),
     SNAPCHAT_SPOTLIGHT("Snapchat Spotlight"),
-    REDDIT_VIDEOS("Reddit Video-Feed"),
+    REDDIT_VIDEOS("Reddit video feed"),
 }
 
 /** User configuration. Everything in here is part of a backup. */

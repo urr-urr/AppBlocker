@@ -67,7 +67,7 @@ fun GroupEditScreen(nav: NavController, id: Long) {
     val isNew = id == 0L
 
     fun save() {
-        if (draft.name.isBlank()) { guard.message("Bitte einen Namen eingeben."); return }
+        if (draft.name.isBlank()) { guard.message("Please enter a name."); return }
         guard.run(Guard.isLoosening(original, draft)) {
             scope.launch {
                 g.limits.saveGroup(draft.copy(name = draft.name.trim()))
@@ -78,10 +78,10 @@ fun GroupEditScreen(nav: NavController, id: Long) {
     }
 
     ScreenScaffold(
-        title = if (isNew) "Neue Gruppe" else draft.name.ifBlank { "Gruppe" },
+        title = if (isNew) "New group" else draft.name.ifBlank { "Group" },
         onBack = { nav.popBackStack() },
         actions = {
-            if (!isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Löschen") }
+            if (!isNew) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Delete") }
         },
     ) { padding ->
         LazyColumn(contentPadding = padding) {
@@ -97,20 +97,20 @@ fun GroupEditScreen(nav: NavController, id: Long) {
             item {
                 SettingsCard {
                     SwitchRow(
-                        title = "Aktiv",
+                        title = "Active",
                         icon = Icons.Default.PowerSettingsNew,
                         checked = draft.enabled,
                         onCheckedChange = { draft = draft.copy(enabled = it) },
                     )
                     SettingRow(
-                        title = "Gemeinsames Tageslimit",
-                        subtitle = if (draft.dailyLimitMin > 0) Format.duration(draft.dailyLimitMin * 60_000L) else "Kein Limit",
+                        title = "Shared daily limit",
+                        subtitle = if (draft.dailyLimitMin > 0) Format.duration(draft.dailyLimitMin * 60_000L) else "No limit",
                         icon = Icons.Default.HourglassBottom,
                         onClick = { editLimit = true },
                     )
                     SettingRow(
-                        title = "Erlaubte Zeit",
-                        subtitle = draft.window?.let { "${Format.minuteOfDay(it.startMin)} – ${Format.minuteOfDay(it.endMin)} Uhr" } ?: "Ganztägig",
+                        title = "Allowed time",
+                        subtitle = draft.window?.let { "${Format.minuteOfDay(it.startMin)} – ${Format.minuteOfDay(it.endMin)}" } ?: "All day",
                         icon = Icons.Default.AccessTime,
                         onClick = { editWindow = true },
                     )
@@ -118,7 +118,7 @@ fun GroupEditScreen(nav: NavController, id: Long) {
             }
             item {
                 SectionHeader("Apps (${draft.packages.size})") {
-                    IconButton(onClick = { pickApps = true }) { Icon(Icons.Default.Edit, "Apps wählen") }
+                    IconButton(onClick = { pickApps = true }) { Icon(Icons.Default.Edit, "Choose apps") }
                 }
             }
             items(draft.packages.sortedBy { g.apps.label(it).lowercase() }, key = { it }) { pkg ->
@@ -127,14 +127,14 @@ fun GroupEditScreen(nav: NavController, id: Long) {
             if (draft.packages.isEmpty()) {
                 item {
                     Text(
-                        "Noch keine Apps in dieser Gruppe.",
+                        "No apps in this group yet.",
                         Modifier.padding(horizontal = 16.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             item {
-                Button(onClick = ::save, modifier = Modifier.fillMaxWidth().padding(16.dp)) { Text("Speichern") }
+                Button(onClick = ::save, modifier = Modifier.fillMaxWidth().padding(16.dp)) { Text("Save") }
                 Spacer(Modifier.height(24.dp))
             }
         }
@@ -142,18 +142,18 @@ fun GroupEditScreen(nav: NavController, id: Long) {
 
     if (editLimit) {
         DurationDialog(
-            title = "Gemeinsames Tageslimit",
+            title = "Shared daily limit",
             initialMs = draft.dailyLimitMin * 60_000L,
             presetsMin = listOf(30, 45, 60, 90, 120),
-            noneLabel = "Kein Limit",
+            noneLabel = "No limit",
             onDismiss = { editLimit = false },
             onConfirm = { draft = draft.copy(dailyLimitMin = (it / 60_000).toInt()); editLimit = false },
         )
     }
     if (editWindow) {
         WindowDialog(
-            title = "Erlaubte Zeit",
-            message = "Außerhalb dieses Zeitraums sind alle Apps der Gruppe gesperrt.",
+            title = "Allowed time",
+            message = "Outside this period all apps of the group are blocked.",
             initialStart = draft.windowStartMin,
             initialEnd = draft.windowEndMin,
             onDismiss = { editWindow = false },
@@ -165,7 +165,7 @@ fun GroupEditScreen(nav: NavController, id: Long) {
     }
     if (pickApps) {
         AppPickerDialog(
-            title = "Apps der Gruppe",
+            title = "Apps in the group",
             initial = draft.packages.toSet(),
             onDismiss = { pickApps = false },
             onConfirm = { draft = draft.copy(packages = it.toList()); pickApps = false },
@@ -173,9 +173,9 @@ fun GroupEditScreen(nav: NavController, id: Long) {
     }
     if (confirmDelete && original != null) {
         ConfirmDialog(
-            title = "Gruppe löschen?",
-            text = "„${original.name}“ wird gelöscht. Die Apps bleiben installiert.",
-            confirmLabel = "Löschen",
+            title = "Delete group?",
+            text = "\"${original.name}\" will be deleted. The apps stay installed.",
+            confirmLabel = "Delete",
             onDismiss = { confirmDelete = false },
             onConfirm = {
                 confirmDelete = false

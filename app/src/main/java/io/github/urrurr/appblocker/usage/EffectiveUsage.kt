@@ -37,6 +37,19 @@ data class DayUsage(
 
 object EffectiveUsage {
 
+    /** Number of past days (today not included) the averages are taken over. */
+    const val AVERAGE_DAYS = 14
+
+    /**
+     * Average per day of [value] over [days]. Only days with any recorded usage count (before
+     * AppBlocker was installed there is none); on such a day an app that was not used counts as 0.
+     */
+    fun averagePerDay(days: List<DayUsage>, value: (DayUsage) -> Long): Long? {
+        val withData = days.filter { d -> d.apps.any { it.effectiveMs > 0 } }
+        if (withData.isEmpty()) return null
+        return withData.sumOf(value) / withData.size
+    }
+
     /**
      * Effective screen time for an app with a correction.
      *

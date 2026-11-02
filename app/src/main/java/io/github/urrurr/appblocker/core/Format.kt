@@ -6,20 +6,20 @@ import kotlin.math.roundToLong
 
 object Format {
 
-    /** "2 Std. 5 Min.", "45 Min.", "< 1 Min." */
+    /** "2 h 5 min", "45 min", "< 1 min" */
     fun duration(ms: Long, showSeconds: Boolean = false): String {
-        if (ms <= 0L) return if (showSeconds) "0 Sek." else "0 Min."
+        if (ms <= 0L) return if (showSeconds) "0 s" else "0 min"
         val totalSec = ms / 1000
         val h = totalSec / 3600
         val m = (totalSec % 3600) / 60
         val s = totalSec % 60
         return when {
-            h > 0 && m > 0 -> "$h Std. $m Min."
-            h > 0 -> "$h Std."
-            m > 0 && showSeconds && s > 0 -> "$m Min. $s Sek."
-            m > 0 -> "$m Min."
-            showSeconds -> "$s Sek."
-            else -> "< 1 Min."
+            h > 0 && m > 0 -> "$h h $m min"
+            h > 0 -> "$h h"
+            m > 0 && showSeconds && s > 0 -> "$m min $s s"
+            m > 0 -> "$m min"
+            showSeconds -> "$s s"
+            else -> "< 1 min"
         }
     }
 
@@ -47,15 +47,16 @@ object Format {
 
     fun minuteOfDay(min: Int): String = String.format(Locale.ROOT, "%02d:%02d", (min / 60) % 24, min % 60)
 
-    private val dayFormatter = DateTimeFormatter.ofPattern("EEEE, d. MMMM", Locale.GERMANY)
-    private val shortDayFormatter = DateTimeFormatter.ofPattern("EE, d.M.", Locale.GERMANY)
-    private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.GERMANY)
+    // English words, German number formats: day before month ("Monday, 2.11.") and 24-hour times.
+    private val dayFormatter = DateTimeFormatter.ofPattern("EEEE, d.M.", Locale.ENGLISH)
+    private val shortDayFormatter = DateTimeFormatter.ofPattern("EEE, d.M.", Locale.ENGLISH)
+    private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 
     fun day(day: Day): String {
         val today = Time.today()
         return when (day) {
-            today -> "Heute"
-            today - 1 -> "Gestern"
+            today -> "Today"
+            today - 1 -> "Yesterday"
             else -> Time.date(day).format(dayFormatter)
         }
     }

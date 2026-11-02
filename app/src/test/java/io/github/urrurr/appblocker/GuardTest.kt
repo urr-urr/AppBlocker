@@ -22,7 +22,6 @@ class GuardTest {
         assertTrue(Guard.isLoosening(old, old.copy(windowEndMin = 22 * 60)))
         assertTrue(Guard.isLoosening(old, old.copy(windowStartMin = -1, windowEndMin = -1)))
         assertFalse(Guard.isLoosening(null, old))
-        assertFalse(Guard.isLoosening(old, old.copy(paused = true)))
     }
 
     @Test

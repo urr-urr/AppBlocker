@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.HourglassBottom
-import androidx.compose.material.icons.filled.PauseCircle
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material3.Icon
@@ -53,6 +52,8 @@ import io.github.urrurr.appblocker.ui.components.StatTile
 import io.github.urrurr.appblocker.ui.components.SwitchRow
 import io.github.urrurr.appblocker.ui.components.WindowDialog
 import io.github.urrurr.appblocker.ui.rememberGuard
+import io.github.urrurr.appblocker.usage.EffectiveUsage
+import io.github.urrurr.appblocker.usage.EffectiveUsage.AVERAGE_DAYS
 import kotlinx.coroutines.launch
 
 private enum class EditField { LIMIT, LAUNCHES, WINDOW }
@@ -66,7 +67,10 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
     LiveUsageRefresher()
     val label = remember(pkg) { g.apps.label(pkg) }
     val today = Time.today()
-    val days by remember(pkg, today) { g.usage.observeDays(today - 6, today) }.collectAsStateWithLifecycle(emptyList())
+    val history by remember(pkg, today) { g.usage.observeDays(today - AVERAGE_DAYS, today) }
+        .collectAsStateWithLifecycle(emptyList())
+    val days = history.takeLast(7)
+    val avg = EffectiveUsage.averagePerDay(history.dropLast(1)) { it.app(pkg)?.effectiveMs ?: 0L }
     val limits by g.limits.appLimits.collectAsStateWithLifecycle()
     val groups by g.limits.groups.collectAsStateWithLifecycle()
     val settings by g.settings.state.collectAsStateWithLifecycle()
@@ -99,6 +103,11 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                         Spacer(Modifier.width(16.dp))
                         Column {
                             Text(label, style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                "Avg. last $AVERAGE_DAYS days: " + (avg?.let { Format.duration(it) } ?: "no data yet"),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
                             Text(pkg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -115,15 +124,15 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                     Text(Format.day(selected), style = MaterialTheme.typography.labelLarge)
                     Row {
                         StatTile(
-                            "Bildschirmzeit",
+                            "Screen time",
                             Format.duration(selectedUsage?.effectiveMs ?: 0) + if (selectedUsage?.corrected == true) " *" else "",
                             Modifier.weight(1f),
                         )
-                        StatTile("Geöffnet", "${selectedUsage?.launches ?: 0}×", Modifier.weight(1f))
+                        StatTile("Opened", "${selectedUsage?.launches ?: 0}×", Modifier.weight(1f))
                     }
                     if (selectedUsage?.corrected == true) {
                         Text(
-                            "* korrigiert, gemessen: ${Format.duration(selectedUsage.rawMs)}",
+                            "* corrected, measured: ${Format.duration(selectedUsage.rawMs)}",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.tertiary,
                         )
@@ -132,15 +141,15 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                     OutlinedButton(onClick = { correcting = true }) {
                         Icon(Icons.Default.Edit, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Nutzung am ${Format.dayShort(selected)} korrigieren")
+                        Text("Correct usage on ${Format.dayShort(selected)}")
                     }
                 }
             }
             item {
                 SettingsCard {
                     SwitchRow(
-                        title = "In Gesamtzeit zählen",
-                        subtitle = if (excluded) "Ausgeschlossen – zählt an keinem Tag zur Bildschirmzeit" else "Zählt zur Gesamtbildschirmzeit",
+                        title = "Count in total",
+                        subtitle = if (excluded) "Excluded, never counted in screen time" else "Counted in total screen time",
                         icon = Icons.Default.PieChart,
                         checked = !excluded,
                         onCheckedChange = { include ->
@@ -153,42 +162,35 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
             if (isProtected) {
                 item {
                     Text(
-                        "Diese App ist systemrelevant (z. B. Launcher, Telefon, Einstellungen) und kann nicht gesperrt werden.",
+                        "This is a system-critical app (e.g. launcher, phone, settings) and can't be blocked.",
                         Modifier.padding(horizontal = 28.dp, vertical = 16.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             } else {
-                item { SectionHeader("Einschränkungen") }
+                item { SectionHeader("Restrictions") }
                 item {
                     SettingsCard {
                         SettingRow(
-                            title = "Tageslimit",
-                            subtitle = if (current.dailyLimitMin > 0) Format.duration(current.dailyLimitMin * 60_000L) else "Kein Limit",
+                            title = "Daily limit",
+                            subtitle = if (current.dailyLimitMin > 0) Format.duration(current.dailyLimitMin * 60_000L) else "No limit",
                             icon = Icons.Default.HourglassBottom,
                             onClick = { editing = EditField.LIMIT },
                         )
                         SettingRow(
-                            title = "Maximal öffnen pro Tag",
-                            subtitle = if (current.launchLimit > 0) "${current.launchLimit}×" else "Unbegrenzt",
+                            title = "Max. opens per day",
+                            subtitle = if (current.launchLimit > 0) "${current.launchLimit}×" else "Unlimited",
                             icon = Icons.Default.Repeat,
                             onClick = { editing = EditField.LAUNCHES },
                         )
                         SettingRow(
-                            title = "Erlaubte Zeit",
-                            subtitle = current.window?.let { "${Format.minuteOfDay(it.startMin)} – ${Format.minuteOfDay(it.endMin)} Uhr" } ?: "Ganztägig",
+                            title = "Allowed time",
+                            subtitle = current.window?.let { "${Format.minuteOfDay(it.startMin)} – ${Format.minuteOfDay(it.endMin)}" } ?: "All day",
                             icon = Icons.Default.AccessTime,
                             onClick = { editing = EditField.WINDOW },
                         )
                         SwitchRow(
-                            title = "App pausieren",
-                            subtitle = "Sofort komplett sperren",
-                            icon = Icons.Default.PauseCircle,
-                            checked = current.paused,
-                            onCheckedChange = { save(current.copy(paused = it)) },
-                        )
-                        SwitchRow(
-                            title = "Während Fokus sperren",
+                            title = "Block during focus",
                             icon = Icons.Default.CenterFocusStrong,
                             checked = pkg in settings.focusApps,
                             onCheckedChange = { on ->
@@ -200,7 +202,7 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                             },
                         )
                         SwitchRow(
-                            title = "Während Schlafenszeit sperren",
+                            title = "Block during bedtime",
                             icon = Icons.Default.Bedtime,
                             checked = pkg in settings.bedtime.apps,
                             onCheckedChange = { on ->
@@ -214,7 +216,7 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                 }
                 val memberOf = groups.filter { pkg in it.packages }
                 if (memberOf.isNotEmpty()) {
-                    item { SectionHeader("Gruppen") }
+                    item { SectionHeader("Groups") }
                     item {
                         SettingsCard {
                             memberOf.forEach { group ->
@@ -235,24 +237,24 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
 
     when (editing) {
         EditField.LIMIT -> DurationDialog(
-            title = "Tageslimit",
+            title = "Daily limit",
             initialMs = current.dailyLimitMin * 60_000L,
             presetsMin = listOf(15, 30, 45, 60, 90, 120),
-            noneLabel = "Kein Limit",
+            noneLabel = "No limit",
             onDismiss = { editing = null },
             onConfirm = { ms -> editing = null; save(current.copy(dailyLimitMin = (ms / 60_000).toInt())) },
         )
         EditField.LAUNCHES -> NumberDialog(
-            title = "Maximal öffnen pro Tag",
+            title = "Max. opens per day",
             initial = current.launchLimit,
-            label = "Anzahl",
-            noneLabel = "Unbegrenzt",
+            label = "Count",
+            noneLabel = "Unlimited",
             onDismiss = { editing = null },
             onConfirm = { n -> editing = null; save(current.copy(launchLimit = n)) },
         )
         EditField.WINDOW -> WindowDialog(
-            title = "Erlaubte Zeit",
-            message = "Außerhalb dieses Zeitraums ist $label gesperrt. Über Mitternacht ist möglich (z. B. 18:00 – 02:00).",
+            title = "Allowed time",
+            message = "Outside this period $label is blocked. Spanning midnight is possible (e.g. 18:00 – 02:00).",
             initialStart = current.windowStartMin,
             initialEnd = current.windowEndMin,
             onDismiss = { editing = null },

@@ -38,7 +38,7 @@ class AlarmReceiver : BroadcastReceiver() {
                     ACTION_FOCUS_STOP -> {
                         if (!g.focus.stop()) {
                             launch(Dispatchers.Main) {
-                                Toast.makeText(context, "Die Fokus-Sitzung kann gerade nicht beendet werden.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "The focus session can't be stopped right now.", Toast.LENGTH_LONG).show()
                             }
                         }
                         g.enforcer.reevaluate()
@@ -78,5 +78,5 @@ class BootReceiver : BroadcastReceiver() {
 /** Device admin, only used to make uninstalling harder (uninstall protection). */
 class AdminReceiver : DeviceAdminReceiver() {
     override fun onDisableRequested(context: Context, intent: Intent): CharSequence =
-        "Der Deinstallationsschutz von AppBlocker wird deaktiviert."
+        "AppBlocker's uninstall protection will be turned off."
 }

@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.sp
 
 /**
  * Simple vertical bar chart. Each bar is a tap target that selects that index.
- * [enabled] == false greys a bar out (e.g. future days).
+ * [enabled] == false greys a bar out (e.g. future days). [valueLabel] is shown above the
+ * selected bar; the space for it is reserved up front, so selecting a bar never changes its
+ * height.
  */
 @Composable
 fun BarChart(
@@ -36,12 +38,13 @@ fun BarChart(
     modifier: Modifier = Modifier,
     selected: Int? = null,
     onSelect: ((Int) -> Unit)? = null,
-    valueLabel: (Long) -> String = { "" },
+    valueLabel: ((Long) -> String)? = null,
     enabled: (Int) -> Boolean = { true },
     height: Dp = 160.dp,
 ) {
     val max = (values.maxOrNull() ?: 0L).coerceAtLeast(1L)
     val colors = MaterialTheme.colorScheme
+    val maxBarHeight = height - if (valueLabel != null) LABEL_SPACE else 0.dp
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.SpaceEvenly) {
             values.forEachIndexed { i, v ->
@@ -56,7 +59,7 @@ fun BarChart(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Bottom,
                 ) {
-                    if (isSelected && v > 0) {
+                    if (isSelected && v > 0 && valueLabel != null) {
                         Text(
                             valueLabel(v),
                             fontSize = 11.sp,
@@ -68,7 +71,7 @@ fun BarChart(
                     Box(
                         Modifier
                             .fillMaxWidth(0.55f)
-                            .fillMaxHeight(fraction * 0.88f)
+                            .height(maxBarHeight * fraction)
                             .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 2.dp, bottomEnd = 2.dp))
                             .background(
                                 when {
@@ -96,3 +99,6 @@ fun BarChart(
         }
     }
 }
+
+/** Room above the bars for the value of the selected bar. */
+private val LABEL_SPACE = 20.dp

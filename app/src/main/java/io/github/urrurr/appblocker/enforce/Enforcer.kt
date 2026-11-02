@@ -142,7 +142,7 @@ class Enforcer(private val context: Context, private val graph: Graph) {
             return
         }
         val warned = v.remainingMs?.let { maybeWarn(pkg, it) } ?: false
-        if (!warned) outcome.usedMs?.let { maybeStepBanner(pkg, it, v.remainingMs) }
+        if (!warned) outcome.usedMs?.let { maybeStepBanner(pkg, it) }
         outcome.recheckInMs?.let { main.postDelayed(recheck, it.coerceIn(1_000, 6 * Time.HOUR_MS)) }
     }
 
@@ -153,27 +153,24 @@ class Enforcer(private val context: Context, private val graph: Graph) {
         if (!graph.settings.value.limitReminders) return false
         val threshold = REMINDERS_MS.firstOrNull { remainingMs <= it + 3_000 && remainingMs > it - 30_000 } ?: return false
         if (!once("$pkg:warn:$threshold")) return false
-        val label = graph.apps.label(pkg)
-        showBanner(pkg, "Noch ${Format.duration(roundUpToMinute(remainingMs))} für $label", "Danach ist für heute Schluss.")
+        showBanner("${Format.duration(roundUpToMinute(remainingMs))} left")
         return true
     }
 
-    /** Banner at every full interval (default 10 minutes) of today's usage, like Mindful. */
-    private fun maybeStepBanner(pkg: String, usedMs: Long, remainingMs: Long?) {
+    /** Banner with today's usage ("20 min") at every full interval (default 10 minutes), like Mindful. */
+    private fun maybeStepBanner(pkg: String, usedMs: Long) {
         val interval = graph.settings.value.usageBannerIntervalMin * Time.MINUTE_MS
         if (interval <= 0) return
         val step = usedMs / interval
         if (step < 1 || usedMs % interval > STEP_TOLERANCE_MS) return
         if (!once("$pkg:step:$step")) return
-        val label = graph.apps.label(pkg)
-        val subtitle = remainingMs?.let { "Noch ${Format.duration(roundUpToMinute(it))} bis zum Limit" } ?: "Heute genutzt"
-        showBanner(pkg, "$label · ${Format.duration(step * interval)} heute", subtitle)
+        showBanner(Format.duration(step * interval))
     }
 
-    private fun showBanner(pkg: String, title: String, subtitle: String) {
+    private fun showBanner(text: String) {
         val b = banner
-        if (b != null) b.show(pkg, title, subtitle)
-        else Toast.makeText(context, "$title\n$subtitle", Toast.LENGTH_LONG).show()
+        if (b != null) b.show(text)
+        else Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
     }
 
     private fun roundUpToMinute(ms: Long) = (ms + Time.MINUTE_MS - 1) / Time.MINUTE_MS * Time.MINUTE_MS

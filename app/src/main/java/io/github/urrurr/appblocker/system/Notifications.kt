@@ -23,14 +23,14 @@ object Notifications {
     fun createChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_FOCUS, "Fokus-Sitzung", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Laufende Fokus-Sitzung mit Timer"
+            NotificationChannel(CHANNEL_FOCUS, "Focus session", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Running focus session with timer"
                 setShowBadge(false)
             }
         )
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_INFO, "Hinweise", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Ende einer Fokus-Sitzung und ähnliche Hinweise"
+            NotificationChannel(CHANNEL_INFO, "Notices", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "End of a focus session and similar notices"
             }
         )
     }
@@ -50,7 +50,7 @@ object Notifications {
         val type = FocusType.of(session.type)
         val builder = Notification.Builder(context, CHANNEL_FOCUS)
             .setSmallIcon(R.drawable.ic_stat_focus)
-            .setContentTitle("${type.emoji} Fokus: ${type.label}")
+            .setContentTitle("${type.emoji} Focus: ${type.label}")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(Notification.CATEGORY_PROGRESS)
@@ -58,9 +58,9 @@ object Notifications {
             .setUsesChronometer(true)
         val end = session.plannedEnd
         if (end != null) {
-            builder.setWhen(end).setChronometerCountDown(true).setContentText("Verbleibende Zeit")
+            builder.setWhen(end).setChronometerCountDown(true).setContentText("Time remaining")
         } else {
-            builder.setWhen(session.startedAt).setContentText("Stoppuhr läuft")
+            builder.setWhen(session.startedAt).setContentText("Stopwatch running")
         }
         if (!session.strict) {
             val stop = PendingIntent.getBroadcast(
@@ -68,7 +68,7 @@ object Notifications {
                 Intent(context, AlarmReceiver::class.java).setAction(AlarmReceiver.ACTION_FOCUS_STOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            builder.addAction(Notification.Action.Builder(null, "Beenden", stop).build())
+            builder.addAction(Notification.Action.Builder(null, "Stop", stop).build())
         }
         context.getSystemService(NotificationManager::class.java).notify(ID_FOCUS, builder.build())
     }
@@ -82,8 +82,8 @@ object Notifications {
         val type = FocusType.of(session.type)
         val n = Notification.Builder(context, CHANNEL_INFO)
             .setSmallIcon(R.drawable.ic_stat_focus)
-            .setContentTitle("Fokus-Sitzung geschafft ${type.emoji}")
-            .setContentText("${type.label}: ${io.github.urrurr.appblocker.core.Format.duration(session.plannedMs)} konzentriert.")
+            .setContentTitle("Focus session done ${type.emoji}")
+            .setContentText("${type.label}: ${io.github.urrurr.appblocker.core.Format.duration(session.plannedMs)} of focus.")
             .setAutoCancel(true)
             .setContentIntent(openAppIntent(context))
             .build()

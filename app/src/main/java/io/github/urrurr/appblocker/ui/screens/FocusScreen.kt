@@ -89,12 +89,12 @@ fun FocusScreen(nav: NavController) {
     val weekMs = sessions.filter { Time.dayOf(it.startedAt) >= Time.mondayOf(today) }.sumOf { it.durationMs(now) }
     val totalMs = sessions.sumOf { it.durationMs(now) }
 
-    ScreenScaffold(title = "Fokus") { padding ->
+    ScreenScaffold(title = "Focus") { padding ->
         LazyColumn(contentPadding = padding) {
             if (running != null) {
                 item { RunningSession(running, now, settings.focusApps.size, onStop = { confirmStop = true }) }
             } else {
-                item { SectionHeader("Art der Sitzung") }
+                item { SectionHeader("Session type") }
                 item {
                     FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FocusType.entries.forEach { t ->
@@ -102,11 +102,11 @@ fun FocusScreen(nav: NavController) {
                         }
                     }
                 }
-                item { SectionHeader("Dauer") }
+                item { SectionHeader("Duration") }
                 item {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                         SegmentedButton(!stopwatch, { stopwatch = false }, SegmentedButtonDefaults.itemShape(0, 2)) { Text("Timer") }
-                        SegmentedButton(stopwatch, { stopwatch = true }, SegmentedButtonDefaults.itemShape(1, 2)) { Text("Stoppuhr") }
+                        SegmentedButton(stopwatch, { stopwatch = true }, SegmentedButtonDefaults.itemShape(1, 2)) { Text("Stopwatch") }
                     }
                 }
                 if (!stopwatch) {
@@ -117,19 +117,19 @@ fun FocusScreen(nav: NavController) {
                         ) {
                             val presets = listOf(15, 25, 45, 60, 90)
                             presets.forEach { m ->
-                                FilterChip(selected = durationMin == m, onClick = { durationMin = m }, label = { Text("$m Min.") })
+                                FilterChip(selected = durationMin == m, onClick = { durationMin = m }, label = { Text("$m min") })
                             }
                             FilterChip(
                                 selected = durationMin !in presets,
                                 onClick = { customDuration = true },
-                                label = { Text(if (durationMin in presets) "Eigene…" else Format.duration(durationMin * 60_000L)) },
+                                label = { Text(if (durationMin in presets) "Custom…" else Format.duration(durationMin * 60_000L)) },
                             )
                         }
                     }
                     item {
                         SwitchRow(
-                            title = "Strikt",
-                            subtitle = "Sitzung kann nicht vorzeitig beendet werden",
+                            title = "Strict",
+                            subtitle = "The session can't be ended early",
                             icon = Icons.Default.Lock,
                             checked = strict,
                             onCheckedChange = { strict = it },
@@ -139,14 +139,14 @@ fun FocusScreen(nav: NavController) {
                 item {
                     SettingsCard {
                         SettingRow(
-                            title = "Gesperrte Apps",
-                            subtitle = if (settings.focusApps.isEmpty()) "Keine ausgewählt" else "${settings.focusApps.size} Apps während Fokus gesperrt",
+                            title = "Blocked apps",
+                            subtitle = if (settings.focusApps.isEmpty()) "None selected" else "${settings.focusApps.size} apps blocked during focus",
                             icon = Icons.Default.Apps,
                             onClick = { pickApps = true },
                         )
                         SwitchRow(
-                            title = "„Nicht stören“ einschalten",
-                            subtitle = if (hasDnd) null else "Erfordert Zugriff auf „Nicht stören“",
+                            title = "Turn on Do Not Disturb",
+                            subtitle = if (hasDnd) null else "Requires Do Not Disturb access",
                             icon = Icons.Default.DoNotDisturbOn,
                             checked = settings.focusDnd && hasDnd,
                             onCheckedChange = { on ->
@@ -165,22 +165,22 @@ fun FocusScreen(nav: NavController) {
                             }
                         },
                         modifier = Modifier.fillMaxWidth().padding(16.dp).height(52.dp),
-                    ) { Text("Fokus starten", style = MaterialTheme.typography.titleMedium) }
+                    ) { Text("Start focus", style = MaterialTheme.typography.titleMedium) }
                 }
             }
 
-            item { SectionHeader("Fokuszeit") }
+            item { SectionHeader("Focus time") }
             item {
                 InfoCard {
                     Row {
-                        StatTile("Heute", Format.duration(todayMs), Modifier.weight(1f))
-                        StatTile("Diese Woche", Format.duration(weekMs), Modifier.weight(1f))
-                        StatTile("Gesamt", Format.duration(totalMs), Modifier.weight(1f))
+                        StatTile("Today", Format.duration(todayMs), Modifier.weight(1f))
+                        StatTile("This week", Format.duration(weekMs), Modifier.weight(1f))
+                        StatTile("Total", Format.duration(totalMs), Modifier.weight(1f))
                     }
                 }
             }
             if (finished.isNotEmpty()) {
-                item { SectionHeader("Verlauf") }
+                item { SectionHeader("History") }
                 item { SettingsCard { finished.take(30).forEach { s -> SessionRow(s, now) } } }
             }
             item { Spacer(Modifier.height(24.dp)) }
@@ -189,7 +189,7 @@ fun FocusScreen(nav: NavController) {
 
     if (pickApps) {
         AppPickerDialog(
-            title = "Während Fokus sperren",
+            title = "Block during focus",
             initial = settings.focusApps,
             onDismiss = { pickApps = false },
             onConfirm = { set -> pickApps = false; g.settings.update { it.copy(focusApps = set) } },
@@ -197,7 +197,7 @@ fun FocusScreen(nav: NavController) {
     }
     if (customDuration) {
         DurationDialog(
-            title = "Dauer",
+            title = "Duration",
             initialMs = durationMin * 60_000L,
             maxHours = 12,
             onDismiss = { customDuration = false },
@@ -206,15 +206,15 @@ fun FocusScreen(nav: NavController) {
     }
     if (confirmStop && running != null) {
         ConfirmDialog(
-            title = "Fokus beenden?",
-            text = "Die Sitzung wird beendet und die Apps werden wieder freigegeben.",
-            confirmLabel = "Beenden",
+            title = "End focus?",
+            text = "The session ends and the apps are unblocked again.",
+            confirmLabel = "End",
             onDismiss = { confirmStop = false },
             onConfirm = {
                 confirmStop = false
                 guard.run(running.isCountdown && !running.strict) {
                     scope.launch {
-                        if (!g.focus.stop()) guard.message("Strikte Sitzung – sie endet um ${Format.time(running.plannedEnd ?: 0)}.")
+                        if (!g.focus.stop()) guard.message("Strict session, it ends at ${Format.time(running.plannedEnd ?: 0)}.")
                         g.enforcer.reevaluate()
                     }
                 }
@@ -243,17 +243,17 @@ private fun RunningSession(session: FocusSession, now: Long, appCount: Int, onSt
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.Light,
                     )
-                    Text(if (end != null) "verbleibend" else "vergangen", style = MaterialTheme.typography.bodyMedium)
+                    Text(if (end != null) "remaining" else "elapsed", style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Spacer(Modifier.height(16.dp))
-            Text("$appCount Apps gesperrt", style = MaterialTheme.typography.bodyMedium)
-            if (end != null) Text("Ende um ${Format.time(end)}", style = MaterialTheme.typography.bodySmall)
+            Text("$appCount apps blocked", style = MaterialTheme.typography.bodyMedium)
+            if (end != null) Text("Ends at ${Format.time(end)}", style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(16.dp))
             if (session.strict) {
-                Text("Strikte Sitzung – kein vorzeitiges Beenden", style = MaterialTheme.typography.labelLarge)
+                Text("Strict session, can't be ended early", style = MaterialTheme.typography.labelLarge)
             } else {
-                OutlinedButton(onClick = onStop) { Text(if (end != null) "Vorzeitig beenden" else "Beenden") }
+                OutlinedButton(onClick = onStop) { Text(if (end != null) "End early" else "End") }
             }
         }
     }
@@ -263,9 +263,9 @@ private fun RunningSession(session: FocusSession, now: Long, appCount: Int, onSt
 private fun SessionRow(s: FocusSession, now: Long) {
     val type = FocusType.of(s.type)
     val status = when {
-        !s.isCountdown -> "Stoppuhr"
-        s.completed -> "Geschafft"
-        else -> "Abgebrochen"
+        !s.isCountdown -> "Stopwatch"
+        s.completed -> "Completed"
+        else -> "Cancelled"
     }
     SettingRow(
         title = "${type.emoji} ${type.label} · ${Format.duration(s.durationMs(now))}",

@@ -89,7 +89,7 @@ class MainActivity : FragmentActivity() {
         })
         prompt.authenticate(
             BiometricPrompt.PromptInfo.Builder()
-                .setTitle("AppBlocker entsperren")
+                .setTitle("Unlock AppBlocker")
                 .setAllowedAuthenticators(authenticators)
                 .build()
         )
@@ -110,9 +110,9 @@ private fun LockScreen(onUnlock: () -> Unit) {
         ) {
             Icon(Icons.Default.Lock, null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(16.dp))
-            Text("AppBlocker ist gesperrt", style = MaterialTheme.typography.titleLarge)
+            Text("AppBlocker is locked", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(24.dp))
-            Button(onClick = onUnlock) { Text("Entsperren") }
+            Button(onClick = onUnlock) { Text("Unlock") }
         }
     }
 }

@@ -80,11 +80,6 @@ class RestrictionEvaluatorTest {
     }
 
     @Test
-    fun pausedBlocksImmediately() {
-        assertEquals(BlockReason.PAUSED, RestrictionEvaluator.evaluate("a", AppLimit("a", paused = true), emptyList(), emptyMap(), 0, 0).reason)
-    }
-
-    @Test
     fun noRestrictions() {
         val v = RestrictionEvaluator.evaluate("a", null, emptyList(), emptyMap(), 100, 0)
         assertFalse(v.blocked)

@@ -75,16 +75,16 @@ fun StatsScreen(nav: NavController) {
     val weekTotal = days.sumOf { it.totalMs }
     val week = Time.date(weekStart).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
 
-    ScreenScaffold(title = "Statistik") { padding ->
+    ScreenScaffold(title = "Stats") { padding ->
         LazyColumn(contentPadding = padding) {
             item {
                 InfoCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { weekStart -= 7; selectedDay = weekStart + 6 }) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Vorherige Woche")
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous week")
                         }
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("KW $week", style = MaterialTheme.typography.titleMedium)
+                            Text("Week $week", style = MaterialTheme.typography.titleMedium)
                             Text(
                                 "${Format.dayShort(weekStart)} – ${Format.dayShort(weekStart + 6)}",
                                 style = MaterialTheme.typography.bodySmall,
@@ -94,7 +94,7 @@ fun StatsScreen(nav: NavController) {
                         IconButton(
                             enabled = weekStart + 7 <= today,
                             onClick = { weekStart += 7; selectedDay = minOf(weekStart, today) },
-                        ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Nächste Woche") }
+                        ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next week") }
                     }
                     Spacer(Modifier.height(8.dp))
                     BarChart(
@@ -107,9 +107,9 @@ fun StatsScreen(nav: NavController) {
                     )
                     Spacer(Modifier.height(12.dp))
                     Row {
-                        StatTile("Woche gesamt", Format.duration(weekTotal), Modifier.weight(1f))
+                        StatTile("Week total", Format.duration(weekTotal), Modifier.weight(1f))
                         StatTile(
-                            "Ø pro Tag",
+                            "Avg. per day",
                             if (pastDays.isEmpty()) "–" else Format.duration(pastDays.sumOf { it.totalMs } / pastDays.size),
                             Modifier.weight(1f),
                         )
@@ -129,8 +129,8 @@ fun StatsScreen(nav: NavController) {
             val corrected = day.apps.count { it.corrected }
             item {
                 Text(
-                    "Tippe auf eine App, um ihre Nutzung an diesem Tag zu korrigieren" +
-                        (if (corrected > 0) " · $corrected korrigiert" else "") + ".",
+                    "Tap an app to correct its usage on this day" +
+                        (if (corrected > 0) " · $corrected corrected" else "") + ".",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -141,7 +141,7 @@ fun StatsScreen(nav: NavController) {
                 SettingsCard {
                     if (list.isEmpty()) {
                         Text(
-                            "Keine Daten für diesen Tag.",
+                            "No data for this day.",
                             Modifier.padding(20.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -160,7 +160,7 @@ fun StatsScreen(nav: NavController) {
                     ) {
                         Icon(Icons.Default.Add, null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Nutzung für eine App nachtragen")
+                        Text("Add usage for an app")
                     }
                 }
             }
@@ -168,7 +168,7 @@ fun StatsScreen(nav: NavController) {
             val excluded = day.excluded.filter { it.effectiveMs > 0 || it.corrected }
             if (excluded.isNotEmpty()) {
                 item {
-                    SectionHeader("Ausgeschlossen – zählt nicht zur Gesamtzeit (${excluded.size})") {
+                    SectionHeader("Excluded, not counted in the total (${excluded.size})") {
                         IconButton(onClick = { showExcluded = !showExcluded }) {
                             Icon(if (showExcluded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null)
                         }
@@ -188,7 +188,7 @@ fun StatsScreen(nav: NavController) {
                 }
                 item {
                     TextButton(onClick = { nav.navigate(Routes.EXCLUDED) }, modifier = Modifier.padding(horizontal = 8.dp)) {
-                        Text("Ausgeschlossene Apps verwalten")
+                        Text("Manage excluded apps")
                     }
                 }
             }
@@ -209,7 +209,7 @@ fun StatsScreen(nav: NavController) {
 
     addForDay?.let { d ->
         AppPickerDialog(
-            title = "App wählen – ${Format.dayShort(d)}",
+            title = "Choose app · ${Format.dayShort(d)}",
             multi = false,
             hideProtected = false,
             onDismiss = { addForDay = null },
@@ -229,7 +229,7 @@ private fun UsageRow(app: AppDayUsage, label: String, max: Long, muted: Boolean 
         value = Format.duration(app.effectiveMs),
         fraction = app.effectiveMs.toFloat() / max,
         onClick = onClick,
-        note = if (app.corrected) "korrigiert · gemessen ${Format.duration(app.rawMs)}" else null,
+        note = if (app.corrected) "corrected · measured ${Format.duration(app.rawMs)}" else null,
         barColor = if (muted) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
     )
 }

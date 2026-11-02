@@ -27,7 +27,7 @@ class FocusTileService : TileService() {
             val running = g.focus.openSession.value?.takeIf { it.isRunning(System.currentTimeMillis()) }
             if (running != null) {
                 if (!g.focus.stop()) {
-                    Toast.makeText(this@FocusTileService, "Die Fokus-Sitzung kann gerade nicht beendet werden", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@FocusTileService, "The focus session can't be stopped right now", Toast.LENGTH_SHORT).show()
                 }
             } else {
                 val s = g.settings.value
@@ -42,8 +42,8 @@ class FocusTileService : TileService() {
         val tile = qsTile ?: return
         val running = graph.focus.openSession.value?.isRunning(System.currentTimeMillis()) == true
         tile.state = if (running) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = "Fokus"
-        tile.subtitle = if (running) "Läuft" else "${graph.settings.value.focusLastDurationMin} Min."
+        tile.label = "Focus"
+        tile.subtitle = if (running) "Running" else "${graph.settings.value.focusLastDurationMin} min"
         tile.updateTile()
     }
 

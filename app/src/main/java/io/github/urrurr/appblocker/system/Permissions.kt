@@ -62,7 +62,7 @@ object Permissions {
         .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent(context))
         .putExtra(
             DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-            "Schützt AppBlocker vor einer spontanen Deinstallation. Vor dem Deinstallieren muss der Schutz deaktiviert werden.",
+            "Protects AppBlocker from being uninstalled on a whim. The protection has to be turned off before uninstalling.",
         )
 
     fun removeDeviceAdmin(context: Context) {

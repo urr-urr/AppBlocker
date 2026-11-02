@@ -40,69 +40,69 @@ fun MoreScreen(nav: NavController) {
     val missing = rememberOnResume {
         listOf(Permissions.usageAccess(context), Permissions.accessibility(context)).count { !it }
     }
-    ScreenScaffold(title = "Mehr") { padding ->
+    ScreenScaffold(title = "More") { padding ->
         LazyColumn(contentPadding = padding) {
-            item { SectionHeader("Sperren") }
+            item { SectionHeader("Blocking") }
             item {
                 SettingsCard {
                     SettingRow(
-                        title = "Schlafenszeit",
+                        title = "Bedtime",
                         subtitle = if (settings.bedtime.enabled)
                             "${Format.minuteOfDay(settings.bedtime.startMin)} – ${Format.minuteOfDay(settings.bedtime.endMin)} · ${settings.bedtime.apps.size} Apps"
-                        else "Aus",
+                        else "Off",
                         icon = Icons.Default.Bedtime,
                         onClick = { nav.navigate(Routes.BEDTIME) },
                     )
                     SettingRow(
-                        title = "Websites & Kurzvideos",
-                        subtitle = "${settings.blockedWebsites.size} Websites · ${settings.blockedShorts.size} Kurzvideo-Feeds gesperrt",
+                        title = "Websites & short videos",
+                        subtitle = "${settings.blockedWebsites.size} websites · ${settings.blockedShorts.size} short video feeds blocked",
                         icon = Icons.Default.Block,
                         onClick = { nav.navigate(Routes.CONTENT) },
                     )
                 }
             }
-            item { SectionHeader("Statistik") }
+            item { SectionHeader("Stats") }
             item {
                 SettingsCard {
                     SettingRow(
-                        title = "Ausgeschlossene Apps",
-                        subtitle = "${settings.excludedApps.size} Apps zählen nicht zur Gesamtzeit",
+                        title = "Excluded apps",
+                        subtitle = "${settings.excludedApps.size} apps don't count towards the total",
                         icon = Icons.Default.PieChart,
                         onClick = { nav.navigate(Routes.EXCLUDED) },
                     )
                 }
             }
-            item { SectionHeader("Darstellung") }
+            item { SectionHeader("Appearance") }
             item {
                 SettingsCard {
                     SwitchRow(
-                        title = "Immer dunkel (AMOLED)",
-                        subtitle = if (settings.alwaysDark) "Reines Schwarz, unabhängig vom Systemdesign. Spart auf OLED-Displays Akku."
-                        else "Hell oder dunkel wie das System, dunkel in reinem Schwarz",
+                        title = "Always dark (AMOLED)",
+                        subtitle = if (settings.alwaysDark) "Pure black, regardless of the system theme. Saves battery on OLED displays."
+                        else "Light or dark like the system, dark in pure black",
                         icon = Icons.Default.DarkMode,
                         checked = settings.alwaysDark,
                         onCheckedChange = { on -> g.settings.update { it.copy(alwaysDark = on) } },
                     )
                 }
             }
-            item { SectionHeader("Schutz & System") }
+            item { SectionHeader("Protection & system") }
             item {
                 SettingsCard {
                     SettingRow(
-                        title = "Unbesiegbar-Modus & Schutz",
-                        subtitle = if (settings.invincibleMode) "Aktiv" else "Manipulationsschutz, Notfallpause, Erinnerungen, App-Sperre",
+                        title = "Invincible mode & protection",
+                        subtitle = if (settings.invincibleMode) "On" else "Tamper protection, emergency pause, reminders, app lock",
                         icon = Icons.Default.Shield,
                         onClick = { nav.navigate(Routes.PROTECTION) },
                     )
                     SettingRow(
-                        title = "Berechtigungen",
-                        subtitle = if (missing == 0) "Alles Wichtige erteilt" else "$missing wichtige Berechtigung(en) fehlen",
+                        title = "Permissions",
+                        subtitle = if (missing == 0) "All important ones granted" else "$missing important permission(s) missing",
                         icon = Icons.Default.Security,
                         onClick = { nav.navigate(Routes.PERMISSIONS) },
                     )
                     SettingRow(
-                        title = "Sicherung",
-                        subtitle = "Aus Mindful übernehmen, exportieren, importieren",
+                        title = "Backup",
+                        subtitle = "Import from Mindful, export, import",
                         icon = Icons.Default.Save,
                         onClick = { nav.navigate(Routes.BACKUP) },
                     )
@@ -110,7 +110,7 @@ fun MoreScreen(nav: NavController) {
             }
             item {
                 Text(
-                    "AppBlocker ${BuildConfig.VERSION_NAME} · arbeitet komplett offline, keine Daten verlassen das Gerät.",
+                    "AppBlocker ${BuildConfig.VERSION_NAME} · works fully offline, no data leaves the device.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp),

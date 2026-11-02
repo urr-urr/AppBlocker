@@ -53,8 +53,8 @@ import io.github.urrurr.appblocker.ui.components.SettingsCard
 import io.github.urrurr.appblocker.ui.components.UsageBarRow
 import io.github.urrurr.appblocker.ui.navigateTab
 import io.github.urrurr.appblocker.usage.DayUsage
-
-private const val AVERAGE_DAYS = 14
+import io.github.urrurr.appblocker.usage.EffectiveUsage
+import io.github.urrurr.appblocker.usage.EffectiveUsage.AVERAGE_DAYS
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -75,12 +75,10 @@ fun TodayScreen(nav: NavController) {
     val hasUsage = rememberOnResume { Permissions.usageAccess(context) }
     val hasAccessibility = rememberOnResume { Permissions.accessibility(context) }
 
-    // Average over the previous 14 days; days without any recorded usage (no data yet) are skipped.
-    val previous = days.dropLast(1).filter { it.totalMs > 0 }
-    val avg = if (previous.isEmpty()) null else previous.sumOf { it.totalMs } / previous.size
+    val avg = EffectiveUsage.averagePerDay(days.dropLast(1)) { it.totalMs }
     val lastWeek = days.takeLast(7)
 
-    ScreenScaffold(title = "Heute") { padding ->
+    ScreenScaffold(title = "Today") { padding ->
         LazyColumn(contentPadding = padding) {
             if (!hasUsage || !hasAccessibility) {
                 item {
@@ -92,10 +90,10 @@ fun TodayScreen(nav: NavController) {
                             Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.onErrorContainer)
                             Spacer(Modifier.width(12.dp))
                             Column {
-                                Text("Berechtigungen fehlen", style = MaterialTheme.typography.titleMedium)
+                                Text("Permissions missing", style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    if (!hasUsage) "Ohne Nutzungsdatenzugriff kann keine Bildschirmzeit gemessen werden."
-                                    else "Ohne Bedienungshilfe können keine Apps gesperrt werden.",
+                                    if (!hasUsage) "Without usage access, screen time can't be measured."
+                                    else "Without the accessibility service, no apps can be blocked.",
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
                             }
@@ -111,7 +109,7 @@ fun TodayScreen(nav: NavController) {
                     onClick = { nav.navigateTab(Routes.STATS) },
                 ) {
                     val onContainer = MaterialTheme.colorScheme.onSurface
-                    Text("Bildschirmzeit heute", style = MaterialTheme.typography.labelLarge, color = onContainer.copy(alpha = 0.8f))
+                    Text("Screen time today", style = MaterialTheme.typography.labelLarge, color = onContainer.copy(alpha = 0.8f))
                     Text(
                         Format.duration(day.totalMs),
                         style = MaterialTheme.typography.displaySmall,
@@ -119,7 +117,7 @@ fun TodayScreen(nav: NavController) {
                         color = onContainer,
                     )
                     Text(
-                        "Ø letzte $AVERAGE_DAYS Tage: " + (avg?.let { Format.duration(it) } ?: "noch keine Daten"),
+                        "Avg. last $AVERAGE_DAYS days: " + (avg?.let { Format.duration(it) } ?: "no data yet"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = onContainer.copy(alpha = 0.8f),
                     )
@@ -146,8 +144,8 @@ fun TodayScreen(nav: NavController) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (running != null) {
-                            val text = running.plannedEnd?.let { "Fokus: noch ${Format.clock(it - now)}" }
-                                ?: "Fokus: ${Format.clock(now - running.startedAt)}"
+                            val text = running.plannedEnd?.let { "Focus: ${Format.clock(it - now)} left" }
+                                ?: "Focus: ${Format.clock(now - running.startedAt)}"
                             AssistChip(
                                 onClick = { nav.navigateTab(Routes.FOCUS) },
                                 label = { Text("${FocusType.of(running.type).emoji} $text") },
@@ -157,14 +155,14 @@ fun TodayScreen(nav: NavController) {
                         if (bedtimeActive) {
                             AssistChip(
                                 onClick = { nav.navigate(Routes.BEDTIME) },
-                                label = { Text("Schlafenszeit aktiv") },
+                                label = { Text("Bedtime active") },
                                 leadingIcon = { Icon(Icons.Default.Bedtime, null) },
                             )
                         }
                         if (emergencyActive) {
                             AssistChip(
                                 onClick = {},
-                                label = { Text("Notfallpause bis ${Format.time(emergency.until)}") },
+                                label = { Text("Emergency pause until ${Format.time(emergency.until)}") },
                                 leadingIcon = { Icon(Icons.Default.Timer, null) },
                                 colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.errorContainer),
                             )
@@ -177,7 +175,7 @@ fun TodayScreen(nav: NavController) {
             val limited = limits.values.filter { it.dailyLimitMin > 0 }.sortedBy { g.apps.label(it.packageName).lowercase() }
             val limitedGroups = groups.filter { it.enabled && it.dailyLimitMin > 0 }
             if (limited.isNotEmpty() || limitedGroups.isNotEmpty()) {
-                item { SectionHeader("Limits heute") }
+                item { SectionHeader("Limits today") }
                 item {
                     SettingsCard {
                         limitedGroups.forEach { group ->
@@ -203,8 +201,8 @@ fun TodayScreen(nav: NavController) {
             }
 
             item {
-                SectionHeader("Meistgenutzt") {
-                    TextButton(onClick = { nav.navigateTab(Routes.STATS) }) { Text("Alle") }
+                SectionHeader("Most used") {
+                    TextButton(onClick = { nav.navigateTab(Routes.STATS) }) { Text("All") }
                 }
             }
             val top = day.included.take(6)
@@ -212,7 +210,7 @@ fun TodayScreen(nav: NavController) {
                 SettingsCard {
                     if (top.isEmpty()) {
                         Text(
-                            if (hasUsage) "Heute noch keine Nutzung erfasst." else "Kein Zugriff auf Nutzungsdaten.",
+                            if (hasUsage) "No usage recorded today yet." else "No access to usage data.",
                             Modifier.padding(20.dp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -224,7 +222,7 @@ fun TodayScreen(nav: NavController) {
                             title = g.apps.label(app.packageName),
                             value = Format.duration(app.effectiveMs),
                             fraction = app.effectiveMs.toFloat() / max,
-                            note = if (app.corrected) "korrigiert" else null,
+                            note = if (app.corrected) "corrected" else null,
                             onClick = { nav.navigate(Routes.app(app.packageName)) },
                         )
                     }
@@ -248,7 +246,7 @@ private fun LimitRow(pkg: String?, title: String, used: Long, limitMs: Long, onC
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
                 Text(
-                    if (over) "Aufgebraucht" else "noch ${Format.duration(limitMs - used)}",
+                    if (over) "Used up" else "${Format.duration(limitMs - used)} left",
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -265,7 +263,7 @@ private fun LimitRow(pkg: String?, title: String, used: Long, limitMs: Long, onC
             )
             Spacer(Modifier.height(2.dp))
             Text(
-                "${Format.duration(used)} von ${Format.duration(limitMs)}",
+                "${Format.duration(used)} of ${Format.duration(limitMs)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

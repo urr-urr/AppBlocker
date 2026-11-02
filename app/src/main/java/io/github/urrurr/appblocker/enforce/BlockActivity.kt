@@ -106,15 +106,14 @@ private fun BlockScreen(
     val label = remember(pkg) { g.apps.label(pkg) }
     var pausesLeft by remember { mutableIntStateOf(g.emergency.remainingToday()) }
     val explanation = when (reason) {
-        BlockReason.FOCUS -> "$label ist während deiner Fokus-Sitzung gesperrt. Bleib dran!"
-        BlockReason.BEDTIME -> "Es ist Schlafenszeit. $label ist bis zum Ende der Schlafenszeit gesperrt."
-        BlockReason.PAUSED -> "Du hast $label pausiert."
-        BlockReason.APP_WINDOW -> "$label ist zu dieser Uhrzeit nicht erlaubt."
-        BlockReason.GROUP_WINDOW -> "Die Gruppe „${detail ?: ""}“ ist zu dieser Uhrzeit nicht erlaubt."
-        BlockReason.APP_LIMIT -> "Dein Tageslimit für $label ist aufgebraucht. Morgen geht's weiter."
-        BlockReason.GROUP_LIMIT -> "Das gemeinsame Tageslimit der Gruppe „${detail ?: ""}“ ist aufgebraucht."
-        BlockReason.LAUNCH_LIMIT -> "Du hast $label heute schon so oft geöffnet, wie du wolltest."
-        BlockReason.WEBSITE -> "${detail ?: "Diese Website"} steht auf deiner Sperrliste."
+        BlockReason.FOCUS -> "$label is blocked during your focus session. Stay on it!"
+        BlockReason.BEDTIME -> "It's bedtime. $label is blocked until bedtime ends."
+        BlockReason.APP_WINDOW -> "$label is not allowed at this time of day."
+        BlockReason.GROUP_WINDOW -> "The group \"${detail ?: ""}\" is not allowed at this time of day."
+        BlockReason.APP_LIMIT -> "You've used up your daily limit for $label. See you tomorrow."
+        BlockReason.GROUP_LIMIT -> "The shared daily limit of the group \"${detail ?: ""}\" is used up."
+        BlockReason.LAUNCH_LIMIT -> "You've already opened $label as often today as you wanted."
+        BlockReason.WEBSITE -> "${detail ?: "This website"} is on your block list."
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(
@@ -133,17 +132,17 @@ private fun BlockScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(40.dp))
-            Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Schließen") }
+            Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text("Close") }
             Spacer(Modifier.height(12.dp))
             if (pausesLeft > 0) {
                 val minutes = g.settings.value.emergencyPauseMinutes
                 OutlinedButton(
                     onClick = { onEmergency(); pausesLeft = g.emergency.remainingToday() },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Notfallpause: $minutes Min. (noch $pausesLeft heute)") }
+                ) { Text("Emergency pause: $minutes min ($pausesLeft left today)") }
             } else {
                 Text(
-                    "Keine Notfallpausen mehr für heute.",
+                    "No emergency pauses left today.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

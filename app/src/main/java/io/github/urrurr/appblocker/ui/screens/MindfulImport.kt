@@ -28,7 +28,7 @@ import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.ui.components.SettingRow
 import kotlinx.coroutines.launch
 
-/** "Aus Mindful übernehmen": picks a Mindful database export and imports it. */
+/** "Import from Mindful": picks a Mindful database export and imports it. */
 @Composable
 fun MindfulImportRow() {
     val context = LocalContext.current
@@ -51,8 +51,8 @@ fun MindfulImportRow() {
     }
 
     SettingRow(
-        title = "Aus Mindful übernehmen",
-        subtitle = "Limits, Gruppen, ausgeschlossene Apps, Schlafenszeit, Fokus, Sperrlisten und Verlauf",
+        title = "Import from Mindful",
+        subtitle = "Limits, groups, excluded apps, bedtime, focus, block lists and history",
         icon = Icons.Default.SwapHoriz,
         onClick = {
             val s = g.settings.value
@@ -66,32 +66,32 @@ fun MindfulImportRow() {
     if (showHelp) {
         AlertDialog(
             onDismissRequest = { showHelp = false },
-            title = { Text("Aus Mindful übernehmen") },
+            title = { Text("Import from Mindful") },
             text = {
                 Text(
-                    "1. In Mindful: Einstellungen → Datenbank → „Datenbank exportieren“ und die Datei speichern.\n\n" +
-                        "2. Hier „Datei wählen“ und die exportierte Datei (Mindful…sqlite) auswählen.\n\n" +
-                        "Vorhandene Einträge in AppBlocker bleiben erhalten, gleichnamige Gruppen werden aktualisiert. " +
-                        "Vom Verlauf werden nur Tage übernommen, die AppBlocker nicht selbst gemessen hat."
+                    "1. In Mindful: Settings → Database → \"Export database\" and save the file.\n\n" +
+                        "2. Here, tap \"Choose file\" and select the exported file (Mindful…sqlite).\n\n" +
+                        "Existing entries in AppBlocker are kept, groups with the same name are updated. " +
+                        "Only history days that AppBlocker did not measure itself are imported."
                 )
             },
             confirmButton = {
-                TextButton(onClick = { showHelp = false; picker.launch(arrayOf("*/*")) }) { Text("Datei wählen") }
+                TextButton(onClick = { showHelp = false; picker.launch(arrayOf("*/*")) }) { Text("Choose file") }
             },
-            dismissButton = { TextButton(onClick = { showHelp = false }) { Text("Abbrechen") } },
+            dismissButton = { TextButton(onClick = { showHelp = false }) { Text("Cancel") } },
         )
     }
 
     result?.let { r ->
         AlertDialog(
             onDismissRequest = { result = null },
-            title = { Text("Mindful übernommen") },
+            title = { Text("Mindful imported") },
             text = {
                 Column {
                     Text(
-                        "${r.limits} App-Limits, ${r.groups} Gruppen, ${r.excludedApps} ausgeschlossene Apps, " +
-                            "${r.usageDays} Tage Verlauf und ${r.focusSessions} Fokus-Sitzungen übernommen. " +
-                            "Schlafenszeit, Fokus-Apps, Website-/Shorts-Sperren und Schutz-Einstellungen wurden ebenfalls übernommen.",
+                        "Imported ${r.limits} app limits, ${r.groups} groups, ${r.excludedApps} excluded apps, " +
+                            "${r.usageDays} days of history and ${r.focusSessions} focus sessions. " +
+                            "Bedtime, focus apps, website/shorts blocking and protection settings were imported as well.",
                     )
                     r.notes.forEach {
                         Spacer(Modifier.height(8.dp))
@@ -99,8 +99,8 @@ fun MindfulImportRow() {
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Wichtig: Schalte jetzt in Mindful die Bedienungshilfe aus oder deinstalliere Mindful. " +
-                            "Sonst sperren beide Apps gleichzeitig.",
+                        "Important: now turn off Mindful's accessibility service or uninstall Mindful. " +
+                            "Otherwise both apps block at the same time.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -112,7 +112,7 @@ fun MindfulImportRow() {
     error?.let { e ->
         AlertDialog(
             onDismissRequest = { error = null },
-            title = { Text("Import nicht möglich") },
+            title = { Text("Import not possible") },
             text = { Text(e) },
             confirmButton = { TextButton(onClick = { error = null }) { Text("OK") } },
         )

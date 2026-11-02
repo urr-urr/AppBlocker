@@ -29,18 +29,18 @@ class MindfulImporter(private val context: Context, private val graph: Graph) {
     suspend fun import(uri: Uri): Result = withContext(Dispatchers.IO) {
         val tmp = File(context.cacheDir, "mindful-import.sqlite")
         context.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
-            ?: error("Datei konnte nicht gelesen werden")
+            ?: error("Could not read the file")
         try {
             val db = runCatching {
                 SQLiteDatabase.openDatabase(
                     tmp.path, null,
                     SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
                 )
-            }.getOrElse { error("Die Datei ist keine gültige Datenbank.") }
+            }.getOrElse { error("The file is not a valid database.") }
             val data = db.use { sqlite ->
                 val reader = sqlite.tableReader()
                 require(MindfulParser.isMindfulDatabase(reader)) {
-                    "Das ist keine Mindful-Datenbank. In Mindful: Einstellungen → Datenbank → Exportieren."
+                    "This is not a Mindful database. In Mindful: Settings → Database → Export."
                 }
                 MindfulParser.parse(reader)
             }

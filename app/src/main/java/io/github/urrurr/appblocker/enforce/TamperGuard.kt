@@ -73,7 +73,7 @@ class TamperGuard(private val service: AccessibilityService) {
         val strictFocus = graph.focus.openSession.value?.let { it.strict && it.isRunning(now) } == true
         if (!Guard.systemSettingsLocked(s, strictFocus, now)) return null
         return if (!Guard.canLoosen(s, now)) Guard.lockedMessage(s)
-        else "Strikte Fokus-Sitzung: Diese Einstellung ist bis zum Ende der Sitzung gesperrt."
+        else "Strict focus session: this setting is locked until the session ends."
     }
 
     private fun activeMessage(): String? = if (graph.settings.value.tamperProtection) lockMessage() else null

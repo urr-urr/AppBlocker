@@ -43,10 +43,10 @@ object Time {
         LocalDateTime.of(date(day), java.time.LocalTime.of(minuteOfDay / 60 % 24, minuteOfDay % 60))
             .atZone(zone()).toInstant().toEpochMilli()
 
-    fun shortWeekday(index: Int, locale: Locale = Locale.getDefault()): String =
+    fun shortWeekday(index: Int, locale: Locale = Locale.ENGLISH): String =
         DayOfWeek.of(index + 1).getDisplayName(TextStyle.SHORT, locale).trimEnd('.')
 
-    fun fullWeekday(index: Int, locale: Locale = Locale.getDefault()): String =
+    fun fullWeekday(index: Int, locale: Locale = Locale.ENGLISH): String =
         DayOfWeek.of(index + 1).getDisplayName(TextStyle.FULL, locale)
 }
 

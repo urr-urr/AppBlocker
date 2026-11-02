@@ -100,7 +100,7 @@ class MindfulParserTest {
         assertEquals(480, ig.windowStartMin)
         assertEquals(1320, ig.windowEndMin)
         assertEquals(2, d.limits.first { it.packageName == "com.example.short" }.dailyLimitMin)
-        assertTrue(d.notes.any { it.contains("Internet-Sperre für 1 App") })
+        assertTrue(d.notes.any { it.contains("Internet blocking for 1 app") })
 
         val g = d.groups.single()
         assertEquals("Social", g.name)

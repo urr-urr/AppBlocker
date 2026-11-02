@@ -16,13 +16,12 @@ data class AppLimit(
     val launchLimit: Int = 0,
     val windowStartMin: Int = -1,
     val windowEndMin: Int = -1,
-    val paused: Boolean = false,
 ) {
     val window: DailyWindow? get() = DailyWindow.ofNullable(windowStartMin, windowEndMin)
 
     /** True if this entry restricts the app at all. */
     val restrictsUsage: Boolean
-        get() = dailyLimitMin > 0 || launchLimit > 0 || window != null || paused
+        get() = dailyLimitMin > 0 || launchLimit > 0 || window != null
 
     val isEmpty: Boolean get() = !restrictsUsage
 }
@@ -92,13 +91,13 @@ data class FocusSession(
 }
 
 enum class FocusType(val label: String, val emoji: String) {
-    STUDY("Lernen", "📚"),
-    WORK("Arbeit", "💼"),
-    CREATIVE("Kreativ", "🎨"),
-    READING("Lesen", "📖"),
+    STUDY("Study", "📚"),
+    WORK("Work", "💼"),
+    CREATIVE("Creative", "🎨"),
+    READING("Reading", "📖"),
     SPORT("Sport", "🏃"),
     MEDITATION("Meditation", "🧘"),
-    OTHER("Sonstiges", "⭐");
+    OTHER("Other", "⭐");
 
     companion object {
         fun of(name: String): FocusType = entries.firstOrNull { it.name == name } ?: OTHER

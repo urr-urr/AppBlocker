@@ -35,7 +35,7 @@ import io.github.urrurr.appblocker.core.Format
 
 /**
  * Asks for a duration in hours and minutes.
- * @param noneLabel if set, an extra button returns 0 (e.g. "Kein Limit").
+ * @param noneLabel if set, an extra button returns 0 (e.g. "No limit").
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -68,7 +68,7 @@ fun DurationDialog(
                     OutlinedTextField(
                         value = hours,
                         onValueChange = { hours = it.filter(Char::isDigit).take(2) },
-                        label = { Text("Stunden") },
+                        label = { Text("Hours") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
@@ -77,7 +77,7 @@ fun DurationDialog(
                     OutlinedTextField(
                         value = minutes,
                         onValueChange = { minutes = it.filter(Char::isDigit).take(2) },
-                        label = { Text("Minuten") },
+                        label = { Text("Minutes") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
@@ -103,7 +103,7 @@ fun DurationDialog(
         confirmButton = {
             TextButton(enabled = valid, onClick = { onConfirm(((h ?: 0) * 60L + (m ?: 0)) * 60_000L) }) { Text("OK") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -145,7 +145,7 @@ fun NumberDialog(
         confirmButton = {
             TextButton(enabled = value != null && value > 0, onClick = { onConfirm(value ?: 0) }) { Text("OK") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -158,7 +158,7 @@ fun TimeOfDayDialog(title: String, initialMin: Int, onDismiss: () -> Unit, onCon
         title = { Text(title) },
         text = { TimeInput(state = state) },
         confirmButton = { TextButton(onClick = { onConfirm(state.hour * 60 + state.minute) }) { Text("OK") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -187,24 +187,24 @@ fun WindowDialog(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(onClick = { editing = 0 }, modifier = Modifier.weight(1f)) {
-                        Text("Von ${Format.minuteOfDay(start)}")
+                        Text("From ${Format.minuteOfDay(start)}")
                     }
                     OutlinedButton(onClick = { editing = 1 }, modifier = Modifier.weight(1f)) {
-                        Text("Bis ${Format.minuteOfDay(end)}")
+                        Text("Until ${Format.minuteOfDay(end)}")
                     }
                 }
                 if (allowRemove) {
                     Spacer(Modifier.height(8.dp))
-                    TextButton(onClick = { onConfirm(null) }, modifier = Modifier.fillMaxWidth()) { Text("Zeitfenster entfernen") }
+                    TextButton(onClick = { onConfirm(null) }, modifier = Modifier.fillMaxWidth()) { Text("Remove time window") }
                 }
             }
         },
         confirmButton = { TextButton(enabled = start != end, onClick = { onConfirm(start to end) }) { Text("OK") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
     editing?.let { which ->
         TimeOfDayDialog(
-            title = if (which == 0) "Beginn" else "Ende",
+            title = if (which == 0) "Start" else "End",
             initialMin = if (which == 0) start else end,
             onDismiss = { editing = null },
             onConfirm = { if (which == 0) start = it else end = it; editing = null },
@@ -225,7 +225,7 @@ fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -249,6 +249,6 @@ fun TextInputDialog(
             )
         },
         confirmButton = { TextButton(enabled = validate(text), onClick = { onConfirm(text.trim()) }) { Text("OK") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Abbrechen") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }

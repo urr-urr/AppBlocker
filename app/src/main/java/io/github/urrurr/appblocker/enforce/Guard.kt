@@ -25,8 +25,8 @@ object Guard {
         strictFocusRunning || !canLoosen(s, now)
 
     fun lockedMessage(s: AppSettings): String =
-        "Unbesiegbar-Modus: Lockern ist nur zwischen ${Format.minuteOfDay(s.unlockWindow.startMin)} " +
-            "und ${Format.minuteOfDay(s.unlockWindow.endMin)} Uhr möglich."
+        "Invincible mode: loosening is only possible between ${Format.minuteOfDay(s.unlockWindow.startMin)} " +
+            "and ${Format.minuteOfDay(s.unlockWindow.endMin)}."
 
     private fun limitLoosened(old: Int, new: Int) = old > 0 && (new <= 0 || new > old)
 
@@ -41,8 +41,7 @@ object Guard {
         if (old == null) return false
         return limitLoosened(old.dailyLimitMin, new.dailyLimitMin) ||
             limitLoosened(old.launchLimit, new.launchLimit) ||
-            !windowWithin(new.window, old.window) ||
-            (old.paused && !new.paused)
+            !windowWithin(new.window, old.window)
     }
 
     /** [new] == null means the group gets deleted. */

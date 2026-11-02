@@ -74,9 +74,9 @@ fun AppPickerDialog(
             topBar = {
                 TopAppBar(
                     title = { Text(title) },
-                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, "Schließen") } },
+                    navigationIcon = { IconButton(onClick = onDismiss) { Icon(Icons.Default.Close, "Close") } },
                     actions = {
-                        if (multi) TextButton(onClick = { onConfirm(selected) }) { Text("Fertig (${selected.size})") }
+                        if (multi) TextButton(onClick = { onConfirm(selected) }) { Text("Done (${selected.size})") }
                     },
                 )
             },
@@ -86,14 +86,14 @@ fun AppPickerDialog(
                     value = query,
                     onValueChange = { query = it },
                     leadingIcon = { Icon(Icons.Default.Search, null) },
-                    placeholder = { Text("App suchen") },
+                    placeholder = { Text("Search apps") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                 )
                 FilterChip(
                     selected = showSystem,
                     onClick = { showSystem = !showSystem },
-                    label = { Text("System-Apps anzeigen") },
+                    label = { Text("Show system apps") },
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
                 LazyColumn(Modifier.fillMaxSize()) {

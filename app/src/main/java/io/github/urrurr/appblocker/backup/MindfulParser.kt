@@ -69,13 +69,13 @@ object MindfulParser {
             ).takeUnless { it.isEmpty }
         }
         if (internetBlocked > 0) {
-            notes += "Internet-Sperre für $internetBlocked App(s) nicht übernommen (gibt es in AppBlocker nicht)."
+            notes += "Internet blocking for $internetBlocked app(s) not imported (AppBlocker doesn't have it)."
         }
 
         val groups = reader.rows("restriction_groups_table").orEmpty().map { r ->
             val (start, end) = window(r)
             LimitGroup(
-                name = r.str("group_name")?.takeIf { it.isNotBlank() } ?: "Gruppe",
+                name = r.str("group_name")?.takeIf { it.isNotBlank() } ?: "Group",
                 dailyLimitMin = minutesFromSeconds(r.long("timer_sec")),
                 windowStartMin = start,
                 windowEndMin = end,
@@ -127,7 +127,7 @@ object MindfulParser {
         val features = wellbeing.flatMap { it.json("blocked_features") }.toSet()
         val shorts = features.mapNotNull { SHORTS[it]?.name }.toSet()
         val unsupported = features.filter { it !in SHORTS }
-        if (unsupported.isNotEmpty()) notes += "Nicht unterstützt und nicht übernommen: ${unsupported.joinToString()}."
+        if (unsupported.isNotEmpty()) notes += "Not supported and not imported: ${unsupported.joinToString()}."
         val allowance = wellbeing.firstOrNull()?.long("allowed_shorts_time_sec")?.let { (it / 60).toInt() }
 
         val parental = reader.rows("parental_controls_table").orEmpty().firstOrNull()
