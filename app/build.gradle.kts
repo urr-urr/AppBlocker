@@ -7,9 +7,9 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// Release signing: either keystore.properties in the project root or environment variables
-// (used by the GitHub Actions workflow). Falls back to the debug key so that a release build
-// is always installable.
+// Signing: keystore.properties in the project root or environment variables (CI) can provide
+// a different key. By default every build (local, CI, any machine) uses the shared key in
+// signing/, so new versions always install as updates over the existing app.
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -30,14 +30,12 @@ android {
     }
 
     signingConfigs {
-        val storeFilePath = signingValue("storeFile", "KEYSTORE_FILE")
-        if (storeFilePath != null) {
-            create("release") {
-                storeFile = rootProject.file(storeFilePath)
-                storePassword = signingValue("storePassword", "STORE_PASSWORD")
-                keyAlias = signingValue("keyAlias", "KEY_ALIAS")
-                keyPassword = signingValue("keyPassword", "KEY_PASSWORD")
-            }
+        create("shared") {
+            val custom = signingValue("storeFile", "KEYSTORE_FILE")
+            storeFile = rootProject.file(custom ?: "signing/appblocker.keystore")
+            storePassword = if (custom != null) signingValue("storePassword", "STORE_PASSWORD") else "android"
+            keyAlias = if (custom != null) signingValue("keyAlias", "KEY_ALIAS") else "androiddebugkey"
+            keyPassword = if (custom != null) signingValue("keyPassword", "KEY_PASSWORD") else "android"
         }
     }
 
@@ -46,9 +44,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("shared")
         }
         debug {
+            signingConfig = signingConfigs.getByName("shared")
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }

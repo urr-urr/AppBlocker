@@ -77,27 +77,9 @@ Die APK liegt danach unter `app/build/outputs/apk/release/app-release.apk`.
 
 ### Signieren
 
-Ohne eigene Signatur wird die Release-APK mit dem Debug-Schlüssel des jeweiligen Rechners signiert. Updates lassen sich nur installieren, wenn die Signatur gleich bleibt, daher einmalig einen eigenen Schlüssel anlegen:
+Alle Builds (lokal, GitHub Actions, jede Sitzung) werden mit dem Schlüssel in `signing/appblocker.keystore` signiert. Dadurch lässt sich jede neue Version direkt über die installierte App installieren, ohne Deinstallieren und ohne Datenverlust. Der Schlüssel liegt bewusst im (privaten) Repository: Wer Zugriff auf das Repository hat, könnte ebenfalls Updates signieren. Das Repository sollte daher privat bleiben.
 
-```bash
-keytool -genkeypair -v -keystore release.jks -alias appblocker -keyalg RSA -keysize 4096 -validity 36500
-```
-
-Lokal: `keystore.properties` im Projektordner anlegen (ist in `.gitignore`):
-
-```properties
-storeFile=release.jks
-storePassword=...
-keyAlias=appblocker
-keyPassword=...
-```
-
-GitHub Actions: unter Settings → Secrets and variables → Actions diese Secrets anlegen, dann signiert der Workflow automatisch:
-
-- `KEYSTORE_BASE64`: Ausgabe von `base64 -w0 release.jks`
-- `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`
-
-Beim Wechsel des Schlüssels muss die App einmal deinstalliert werden. Vorher unter „Mehr → Sicherung“ exportieren und danach wieder importieren.
+Optional kann ein anderer Schlüssel verwendet werden, über `keystore.properties` im Projektordner (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) oder die GitHub-Secrets `KEYSTORE_BASE64`, `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Ein Schlüsselwechsel erfordert einmal Deinstallieren: vorher unter „Mehr → Sicherung“ exportieren und danach importieren.
 
 ## Aufbau
 

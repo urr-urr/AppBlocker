@@ -12,3 +12,6 @@
 *.keystore
 *.jks
 keystore.properties
+
+# Shared signing key so every build can update installed versions (repo is private)
+!signing/appblocker.keystore

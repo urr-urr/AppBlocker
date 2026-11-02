@@ -21,7 +21,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Restore release keystore
+      # Optional: a different key from secrets. Without secrets the shared key in signing/ is used.
+      - name: Restore custom keystore
         if: env.KEYSTORE_BASE64 != ''
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
