@@ -1,1 +1,102 @@
 # AppBlocker
+
+Digital-Wellbeing-App für Android, gebaut für **GrapheneOS**: Bildschirmzeit messen, Apps begrenzen, Fokus-Sitzungen, Schlafenszeit, Website- und Kurzvideo-Sperre. Funktional angelehnt an [Mindful](https://github.com/akaMrNagar/Mindful), aber eine eigenständige native Neuimplementierung in Kotlin und Jetpack Compose.
+
+- Komplett offline, keine Konten, kein Tracking, keine Google-Dienste
+- Keine Abhängigkeit von Google Play Services (läuft ohne Sandboxed Play)
+- Deutsche Oberfläche, Material You (dynamische Farben)
+
+## Unterschiede zu Mindful
+
+| Thema | Mindful | AppBlocker |
+| --- | --- | --- |
+| Ausgeschlossene Apps | Werden nur aus der Live-Nutzung von *heute* entfernt. Vortage, Wochendiagramm und Durchschnitt zählen sie weiter mit. | Ausschluss gilt überall und rückwirkend: heute, Verlauf, Wochendiagramm, Durchschnitt, Dashboard. Die eigene Nutzung der App bleibt auf ihrer Detailseite sichtbar. |
+| Nutzung korrigieren | Nicht möglich | Für jede App und jeden gespeicherten Tag (auch heute) lässt sich die Bildschirmzeit korrigieren oder nachtragen. Der Messwert bleibt erhalten, die Korrektur kann jederzeit zurückgesetzt werden. |
+| Messung | Fehlendes „Pausiert“-Ereignis lässt eine App bis Mitternacht weiterzählen | Bildschirm-aus, Neustart und App-Wechsel beenden offene Sitzungen. Sitzungen überlappen nie. |
+| Benachrichtigungs-Bündelung | Ja | Bewusst weggelassen |
+
+### Wie Korrekturen funktionieren
+
+- **Statistik** → Tag im Wochendiagramm antippen → App antippen → „Korrigieren“. Oder auf der App-Seite einen Tag wählen und „Nutzung am … korrigieren“.
+- „Nutzung für eine App nachtragen“ fügt Zeit für eine App hinzu, die an diesem Tag gar nicht erfasst wurde.
+- Für vergangene Tage ist der eingegebene Wert absolut. Für **heute** wird Nutzung, die *nach* dem Speichern dazukommt, weiterhin addiert. Korrigierte Werte zählen auch für Tageslimits und Gruppenlimits.
+- Abgeschlossene Tage werden in einer lokalen Datenbank gespeichert (das System hält Rohdaten nur ca. 7 bis 10 Tage vor). Dadurch bleiben Verlauf und Korrekturen dauerhaft erhalten.
+- Im Unbesiegbar-Modus kann die heutige Nutzung von Apps mit Zeitlimit nur im Entsperr-Zeitfenster nach unten korrigiert werden.
+
+## Funktionen
+
+- **Heute**: Bildschirmzeit, Öffnungen, Datenverbrauch, Fortschritt aller Limits, meistgenutzte Apps
+- **Statistik**: Wochenansicht (Bildschirmzeit, WLAN, Mobil), Tagesliste pro App, Korrekturen, ausgeschlossene Apps separat
+- **Limits pro App**: Tageslimit, maximale Starts pro Tag, erlaubtes Zeitfenster (auch über Mitternacht), App pausieren, Internet sperren
+- **Gruppen**: gemeinsames Tageslimit und Zeitfenster für mehrere Apps
+- **Fokus**: Timer oder Stoppuhr, Sitzungsarten, gesperrte Apps, optional „Nicht stören“, strikte Sitzungen, Verlauf und Statistik, Schnelleinstellungs-Kachel
+- **Schlafenszeit**: Zeitplan nach Wochentagen, gesperrte Apps, optional „Nicht stören“
+- **Websites & Kurzvideos**: eigene Sperrliste, Erotik-Filter, YouTube Shorts, Instagram Reels, Snapchat Spotlight, Reddit-Videofeed (sofort sperren oder Tageskontingent)
+- **Notfallpause**: alle Sperren für einige Minuten aufheben, begrenzte Anzahl pro Tag
+- **Unbesiegbar-Modus**: verschärfen geht immer, lockern nur in einem täglichen Zeitfenster
+- **Schutz**: App-Sperre per Fingerabdruck/PIN, Deinstallationsschutz (Geräteadministrator)
+- **Erinnerungen**: Hinweis 5 und 1 Minute bevor ein Limit greift
+- **Sicherung**: Export/Import als JSON (Einstellungen, Limits, Gruppen, Verlauf, Korrekturen, Fokus-Sitzungen)
+
+## Installation auf GrapheneOS
+
+1. APK installieren (z. B. aus dem GitHub-Actions-Artefakt oder selbst gebaut).
+2. App öffnen, im Einrichtungsbildschirm die Berechtigungen erteilen:
+   - **Nutzungsdatenzugriff** (erforderlich): misst die Bildschirmzeit.
+   - **Bedienungshilfe** (erforderlich zum Sperren): Einstellungen → Bedienungshilfen → AppBlocker.
+     Ist der Schalter ausgegraut, wurde die APK „von außen“ installiert: App-Info von AppBlocker → ⋮ (oben rechts) → „Eingeschränkte Einstellungen zulassen“, danach erneut versuchen.
+   - Optional: Benachrichtigungen (Fokus-Timer), „Nicht stören“-Zugriff, exakte Alarme, Akku-Optimierung ausnehmen.
+3. Die Netzwerk-Berechtigung braucht AppBlocker nur für die Internet-Sperre (lokales VPN, es werden keine Daten versendet). Nutzt du diese Funktion nicht, kannst du sie unter GrapheneOS entziehen.
+
+Hinweise:
+
+- **Internet-Sperre** nutzt ein lokales „Schwarzes-Loch“-VPN, das nur die ausgewählten Apps umfasst. Android erlaubt nur ein aktives VPN: Wenn du dauerhaft ein anderes VPN nutzt (z. B. Mullvad, Proton), steht diese Funktion nicht zur Verfügung. Alternativ kann man unter GrapheneOS einer App dauerhaft die Netzwerk-Berechtigung entziehen.
+- **Launcher** werden beim ersten Start automatisch von der Gesamtzeit ausgeschlossen (lässt sich unter „Mehr → Ausgeschlossene Apps“ rückgängig machen).
+- Systemrelevante Apps (Launcher, Telefon, Einstellungen, System-UI, AppBlocker selbst) können nicht gesperrt werden, damit man sich nicht aussperrt.
+
+## Bauen
+
+Voraussetzungen: JDK 17 oder neuer, Android SDK (Plattform 36).
+
+```bash
+./gradlew testDebugUnitTest assembleRelease
+```
+
+Die APK liegt danach unter `app/build/outputs/apk/release/app-release.apk`.
+
+### Signieren
+
+Ohne eigene Signatur wird die Release-APK mit dem Debug-Schlüssel des jeweiligen Rechners signiert. Updates lassen sich nur installieren, wenn die Signatur gleich bleibt, daher einmalig einen eigenen Schlüssel anlegen:
+
+```bash
+keytool -genkeypair -v -keystore release.jks -alias appblocker -keyalg RSA -keysize 4096 -validity 36500
+```
+
+Lokal: `keystore.properties` im Projektordner anlegen (ist in `.gitignore`):
+
+```properties
+storeFile=release.jks
+storePassword=...
+keyAlias=appblocker
+keyPassword=...
+```
+
+GitHub Actions: unter Settings → Secrets and variables → Actions diese Secrets anlegen, dann signiert der Workflow automatisch:
+
+- `KEYSTORE_BASE64`: Ausgabe von `base64 -w0 release.jks`
+- `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`
+
+Beim Wechsel des Schlüssels muss die App einmal deinstalliert werden. Vorher unter „Mehr → Sicherung“ exportieren und danach wieder importieren.
+
+## Aufbau
+
+```
+app/src/main/java/io/github/urrurr/appblocker/
+  usage/      Nutzungsmessung (UsageCalculator), Verlauf, Korrekturen, Ausschlüsse
+  enforce/    Bedienungshilfe-Dienst, Entscheidungslogik, Sperrbildschirm, Website/Kurzvideo-Erkennung, Unbesiegbar-Modus
+  data/       Room-Datenbank, Einstellungen, Limits, Fokus
+  system/     VPN, Alarme, „Nicht stören“, Benachrichtigungen, Kachel, Berechtigungen
+  ui/         Compose-Oberfläche
+```
+
+Die Kernlogik (Messung, Korrekturen, Ausschlüsse, Limits, Unbesiegbar-Modus) ist mit Unit-Tests abgedeckt: `./gradlew testDebugUnitTest`.
