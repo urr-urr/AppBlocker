@@ -43,11 +43,12 @@ import io.github.urrurr.appblocker.core.Time
 import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.ui.Routes
 import io.github.urrurr.appblocker.ui.components.AppPickerDialog
-import io.github.urrurr.appblocker.ui.components.AppRow
 import io.github.urrurr.appblocker.ui.components.BarChart
 import io.github.urrurr.appblocker.ui.components.InfoCard
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
+import io.github.urrurr.appblocker.ui.components.SettingsCard
+import io.github.urrurr.appblocker.ui.components.UsageBarRow
 import io.github.urrurr.appblocker.ui.components.StatTile
 import io.github.urrurr.appblocker.usage.AppDayUsage
 import io.github.urrurr.appblocker.usage.DayUsage
@@ -136,17 +137,20 @@ fun StatsScreen(nav: NavController) {
                 )
             }
             val list = day.included.filter { it.effectiveMs > 0 || it.corrected }
-            if (list.isEmpty()) {
-                item {
-                    Text(
-                        "Keine Daten für diesen Tag.",
-                        Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            item {
+                SettingsCard {
+                    if (list.isEmpty()) {
+                        Text(
+                            "Keine Daten für diesen Tag.",
+                            Modifier.padding(20.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    val max = list.maxOfOrNull { it.effectiveMs }?.coerceAtLeast(1L) ?: 1L
+                    list.forEach { app ->
+                        UsageRow(app, g.apps.label(app.packageName), max) { sheetFor = selectedDay to app.packageName }
+                    }
                 }
-            }
-            items(list, key = { "i" + it.packageName }) { app ->
-                UsageRow(app, g.apps.label(app.packageName)) { sheetFor = selectedDay to app.packageName }
             }
             if (selectedDay <= today) {
                 item {
@@ -171,8 +175,15 @@ fun StatsScreen(nav: NavController) {
                     }
                 }
                 if (showExcluded) {
-                    items(excluded, key = { "e" + it.packageName }) { app ->
-                        UsageRow(app, g.apps.label(app.packageName)) { sheetFor = selectedDay to app.packageName }
+                    item {
+                        SettingsCard {
+                            val max = excluded.maxOfOrNull { it.effectiveMs }?.coerceAtLeast(1L) ?: 1L
+                            excluded.forEach { app ->
+                                UsageRow(app, g.apps.label(app.packageName), max, muted = true) {
+                                    sheetFor = selectedDay to app.packageName
+                                }
+                            }
+                        }
                     }
                 }
                 item {
@@ -211,33 +222,14 @@ fun StatsScreen(nav: NavController) {
 }
 
 @Composable
-private fun UsageRow(app: AppDayUsage, label: String, onClick: () -> Unit) {
-    AppRow(
+private fun UsageRow(app: AppDayUsage, label: String, max: Long, muted: Boolean = false, onClick: () -> Unit) {
+    UsageBarRow(
         pkg = app.packageName,
         title = label,
-        subtitle = null,
+        value = Format.duration(app.effectiveMs),
+        fraction = app.effectiveMs.toFloat() / max,
         onClick = onClick,
-        trailing = {
-            Column(horizontalAlignment = Alignment.End) {
-                Text(Format.duration(app.effectiveMs), style = MaterialTheme.typography.bodyLarge)
-                if (app.corrected) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.EditNote, null,
-                            tint = MaterialTheme.colorScheme.tertiary,
-                            modifier = Modifier.padding(end = 2.dp),
-                        )
-                        Text(
-                            Format.duration(app.rawMs),
-                            style = MaterialTheme.typography.bodySmall,
-                            textDecoration = TextDecoration.LineThrough,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                } else if (app.launches > 0) {
-                    Text("${app.launches}× geöffnet", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-        },
+        note = if (app.corrected) "korrigiert · gemessen ${Format.duration(app.rawMs)}" else null,
+        barColor = if (muted) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary,
     )
 }

@@ -1,5 +1,6 @@
 package io.github.urrurr.appblocker.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -9,11 +10,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.CenterFocusStrong
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AssistChip
@@ -28,7 +30,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -38,13 +42,18 @@ import io.github.urrurr.appblocker.data.FocusType
 import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.system.Permissions
 import io.github.urrurr.appblocker.ui.Routes
-import io.github.urrurr.appblocker.ui.components.AppRow
+import io.github.urrurr.appblocker.ui.components.AppIcon
+import io.github.urrurr.appblocker.ui.components.BarChart
+import io.github.urrurr.appblocker.ui.components.IconBadge
 import io.github.urrurr.appblocker.ui.components.InfoCard
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
-import io.github.urrurr.appblocker.ui.components.StatTile
+import io.github.urrurr.appblocker.ui.components.SettingsCard
+import io.github.urrurr.appblocker.ui.components.UsageBarRow
 import io.github.urrurr.appblocker.ui.navigateTab
 import io.github.urrurr.appblocker.usage.DayUsage
+
+private const val AVERAGE_DAYS = 14
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -68,6 +77,7 @@ fun TodayScreen(nav: NavController) {
     // Average over the previous 14 days; days without any recorded usage (no data yet) are skipped.
     val previous = days.dropLast(1).filter { it.totalMs > 0 }
     val avg = if (previous.isEmpty()) null else previous.sumOf { it.totalMs } / previous.size
+    val lastWeek = days.takeLast(7)
 
     ScreenScaffold(title = "Heute") { padding ->
         LazyColumn(contentPadding = padding) {
@@ -79,7 +89,7 @@ fun TodayScreen(nav: NavController) {
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.onErrorContainer)
-                            Spacer(Modifier.padding(6.dp))
+                            Spacer(Modifier.width(12.dp))
                             Column {
                                 Text("Berechtigungen fehlen", style = MaterialTheme.typography.titleMedium)
                                 Text(
@@ -94,33 +104,43 @@ fun TodayScreen(nav: NavController) {
             }
 
             item {
-                InfoCard(onClick = { nav.navigateTab(Routes.STATS) }) {
-                    Text("Bildschirmzeit heute", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(Format.duration(day.totalMs), style = MaterialTheme.typography.displaySmall)
-                    Spacer(Modifier.height(12.dp))
-                    Row(Modifier.fillMaxWidth()) {
-                        StatTile("Geöffnet", "${day.totalLaunches}×", Modifier.weight(1f))
-                        StatTile("Ø letzte $AVERAGE_DAYS Tage", avg?.let { Format.duration(it) } ?: "–", Modifier.weight(1f))
-                    }
-                    if (day.excluded.isNotEmpty()) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            "Ohne ${day.excluded.size} ausgeschlossene App(s)",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                InfoCard(
+                    container = MaterialTheme.colorScheme.primaryContainer,
+                    onClick = { nav.navigateTab(Routes.STATS) },
+                ) {
+                    val onContainer = MaterialTheme.colorScheme.onPrimaryContainer
+                    Text("Bildschirmzeit heute", style = MaterialTheme.typography.labelLarge, color = onContainer.copy(alpha = 0.8f))
+                    Text(
+                        Format.duration(day.totalMs),
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = onContainer,
+                    )
+                    Text(
+                        "Ø letzte $AVERAGE_DAYS Tage: " + (avg?.let { Format.duration(it) } ?: "noch keine Daten"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = onContainer.copy(alpha = 0.8f),
+                    )
+                    if (lastWeek.size == 7) {
+                        Spacer(Modifier.height(16.dp))
+                        BarChart(
+                            values = lastWeek.map { it.totalMs },
+                            labels = lastWeek.map { Time.shortWeekday(Time.dayOfWeekIndex(it.day)) },
+                            selected = 6,
+                            height = 72.dp,
                         )
                     }
                 }
             }
 
             // Status chips
-            item {
-                val running = session?.takeIf { it.isRunning(now) }
-                val bedtimeActive = settings.bedtime.isActive(now)
-                val emergencyActive = emergency.until > now
-                if (running != null || bedtimeActive || emergencyActive) {
+            val running = session?.takeIf { it.isRunning(now) }
+            val bedtimeActive = settings.bedtime.isActive(now)
+            val emergencyActive = emergency.until > now
+            if (running != null || bedtimeActive || emergencyActive) {
+                item {
                     FlowRow(
-                        Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (running != null) {
@@ -129,7 +149,7 @@ fun TodayScreen(nav: NavController) {
                             AssistChip(
                                 onClick = { nav.navigateTab(Routes.FOCUS) },
                                 label = { Text("${FocusType.of(running.type).emoji} $text") },
-                                leadingIcon = { Icon(Icons.Default.CenterFocusStrong, null, Modifier.padding(0.dp)) },
+                                leadingIcon = { Icon(Icons.Default.CenterFocusStrong, null) },
                             )
                         }
                         if (bedtimeActive) {
@@ -152,27 +172,31 @@ fun TodayScreen(nav: NavController) {
             }
 
             // Limits progress
-            val limited = limits.values.filter { it.dailyLimitMin > 0 }
+            val limited = limits.values.filter { it.dailyLimitMin > 0 }.sortedBy { g.apps.label(it.packageName).lowercase() }
             val limitedGroups = groups.filter { it.enabled && it.dailyLimitMin > 0 }
             if (limited.isNotEmpty() || limitedGroups.isNotEmpty()) {
                 item { SectionHeader("Limits heute") }
-                items(limitedGroups, key = { "g" + it.id }) { group ->
-                    val used = group.packages.sumOf { day.app(it)?.effectiveMs ?: 0L }
-                    LimitProgress(
-                        title = group.name,
-                        used = used,
-                        limitMs = group.dailyLimitMin * 60_000L,
-                        onClick = { nav.navigate(Routes.group(group.id)) },
-                    )
-                }
-                items(limited.sortedBy { g.apps.label(it.packageName) }, key = { "a" + it.packageName }) { limit ->
-                    val used = day.app(limit.packageName)?.effectiveMs ?: 0L
-                    LimitProgress(
-                        title = g.apps.label(limit.packageName),
-                        used = used,
-                        limitMs = limit.dailyLimitMin * 60_000L,
-                        onClick = { nav.navigate(Routes.app(limit.packageName)) },
-                    )
+                item {
+                    SettingsCard {
+                        limitedGroups.forEach { group ->
+                            LimitRow(
+                                pkg = null,
+                                title = group.name,
+                                used = group.packages.sumOf { day.app(it)?.effectiveMs ?: 0L },
+                                limitMs = group.dailyLimitMin * 60_000L,
+                                onClick = { nav.navigate(Routes.group(group.id)) },
+                            )
+                        }
+                        limited.forEach { limit ->
+                            LimitRow(
+                                pkg = limit.packageName,
+                                title = g.apps.label(limit.packageName),
+                                used = day.app(limit.packageName)?.effectiveMs ?: 0L,
+                                limitMs = limit.dailyLimitMin * 60_000L,
+                                onClick = { nav.navigate(Routes.app(limit.packageName)) },
+                            )
+                        }
+                    }
                 }
             }
 
@@ -182,58 +206,67 @@ fun TodayScreen(nav: NavController) {
                 }
             }
             val top = day.included.take(6)
-            if (top.isEmpty()) {
-                item {
-                    Text(
-                        if (hasUsage) "Heute noch keine Nutzung erfasst." else "Kein Zugriff auf Nutzungsdaten.",
-                        Modifier.padding(16.dp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            item {
+                SettingsCard {
+                    if (top.isEmpty()) {
+                        Text(
+                            if (hasUsage) "Heute noch keine Nutzung erfasst." else "Kein Zugriff auf Nutzungsdaten.",
+                            Modifier.padding(20.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    val max = top.firstOrNull()?.effectiveMs?.coerceAtLeast(1L) ?: 1L
+                    top.forEach { app ->
+                        UsageBarRow(
+                            pkg = app.packageName,
+                            title = g.apps.label(app.packageName),
+                            value = Format.duration(app.effectiveMs),
+                            fraction = app.effectiveMs.toFloat() / max,
+                            note = if (app.corrected) "korrigiert" else null,
+                            onClick = { nav.navigate(Routes.app(app.packageName)) },
+                        )
+                    }
                 }
-            }
-            items(top, key = { it.packageName }) { app ->
-                AppRow(
-                    pkg = app.packageName,
-                    title = g.apps.label(app.packageName),
-                    subtitle = buildString {
-                        append(Format.duration(app.effectiveMs))
-                        if (app.corrected) append(" (korrigiert)")
-                        append(" · ${app.launches}× geöffnet")
-                    },
-                    onClick = { nav.navigate(Routes.app(app.packageName)) },
-                )
             }
             item { Spacer(Modifier.height(24.dp)) }
         }
     }
 }
 
-private const val AVERAGE_DAYS = 14
-
 @Composable
-private fun LimitProgress(title: String, used: Long, limitMs: Long, onClick: () -> Unit) {
-    val fraction = (used.toFloat() / limitMs).coerceIn(0f, 1f)
+private fun LimitRow(pkg: String?, title: String, used: Long, limitMs: Long, onClick: () -> Unit) {
     val over = used >= limitMs
-    InfoCard(onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (pkg != null) AppIcon(pkg) else IconBadge(Icons.Default.Folder)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
+                Text(
+                    if (over) "Aufgebraucht" else "noch ${Format.duration(limitMs - used)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+            LinearProgressIndicator(
+                progress = { (used.toFloat() / limitMs).coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(6.dp),
+                color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                strokeCap = StrokeCap.Round,
+                gapSize = 0.dp,
+                drawStopIndicator = {},
+            )
+            Spacer(Modifier.height(2.dp))
             Text(
-                if (over) "Aufgebraucht" else "noch ${Format.duration(limitMs - used)}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                "${Format.duration(used)} von ${Format.duration(limitMs)}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(8.dp))
-        LinearProgressIndicator(
-            progress = { fraction },
-            modifier = Modifier.fillMaxWidth(),
-            color = if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "${Format.duration(used)} von ${Format.duration(limitMs)}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

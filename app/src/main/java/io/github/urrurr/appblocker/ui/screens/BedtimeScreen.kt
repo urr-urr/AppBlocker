@@ -37,6 +37,7 @@ import io.github.urrurr.appblocker.ui.components.InfoCard
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
 import io.github.urrurr.appblocker.ui.components.SettingRow
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 import io.github.urrurr.appblocker.ui.components.SwitchRow
 import io.github.urrurr.appblocker.ui.components.TimeOfDayDialog
 import io.github.urrurr.appblocker.ui.rememberGuard
@@ -76,28 +77,26 @@ fun BedtimeScreen(nav: NavController) {
                 }
             }
             item {
-                SwitchRow(
-                    title = "Schlafenszeit aktiv",
-                    icon = Icons.Default.Bedtime,
-                    checked = cfg.enabled,
-                    onCheckedChange = { save(cfg.copy(enabled = it)) },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Beginn",
-                    subtitle = Format.minuteOfDay(cfg.startMin) + " Uhr",
-                    icon = Icons.Default.AlarmOn,
-                    onClick = { editStart = true },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Ende",
-                    subtitle = Format.minuteOfDay(cfg.endMin) + " Uhr" + if (cfg.endMin <= cfg.startMin) " (am Folgetag)" else "",
-                    icon = Icons.Default.WbSunny,
-                    onClick = { editEnd = true },
-                )
+                SettingsCard {
+                    SwitchRow(
+                        title = "Schlafenszeit aktiv",
+                        icon = Icons.Default.Bedtime,
+                        checked = cfg.enabled,
+                        onCheckedChange = { save(cfg.copy(enabled = it)) },
+                    )
+                    SettingRow(
+                        title = "Beginn",
+                        subtitle = Format.minuteOfDay(cfg.startMin) + " Uhr",
+                        icon = Icons.Default.AlarmOn,
+                        onClick = { editStart = true },
+                    )
+                    SettingRow(
+                        title = "Ende",
+                        subtitle = Format.minuteOfDay(cfg.endMin) + " Uhr" + if (cfg.endMin <= cfg.startMin) " (am Folgetag)" else "",
+                        icon = Icons.Default.WbSunny,
+                        onClick = { editEnd = true },
+                    )
+                }
             }
             item { SectionHeader("Tage (an denen die Schlafenszeit beginnt)") }
             item {
@@ -113,23 +112,23 @@ fun BedtimeScreen(nav: NavController) {
             }
             item { SectionHeader("Während der Schlafenszeit") }
             item {
-                SettingRow(
-                    title = "Gesperrte Apps",
-                    subtitle = if (cfg.apps.isEmpty()) "Keine ausgewählt" else "${cfg.apps.size} Apps",
-                    icon = Icons.Default.Apps,
-                    onClick = { pickApps = true },
-                )
-            }
-            item {
-                SwitchRow(
-                    title = "„Nicht stören“ einschalten",
-                    subtitle = if (hasDnd) null else "Erfordert Zugriff auf „Nicht stören“",
-                    icon = Icons.Default.DoNotDisturbOn,
-                    checked = cfg.dnd && hasDnd,
-                    onCheckedChange = { on ->
-                        if (on && !hasDnd) Permissions.open(context, Permissions.dndIntent()) else save(cfg.copy(dnd = on))
-                    },
-                )
+                SettingsCard {
+                    SettingRow(
+                        title = "Gesperrte Apps",
+                        subtitle = if (cfg.apps.isEmpty()) "Keine ausgewählt" else "${cfg.apps.size} Apps",
+                        icon = Icons.Default.Apps,
+                        onClick = { pickApps = true },
+                    )
+                    SwitchRow(
+                        title = "„Nicht stören“ einschalten",
+                        subtitle = if (hasDnd) null else "Erfordert Zugriff auf „Nicht stören“",
+                        icon = Icons.Default.DoNotDisturbOn,
+                        checked = cfg.dnd && hasDnd,
+                        onCheckedChange = { on ->
+                            if (on && !hasDnd) Permissions.open(context, Permissions.dndIntent()) else save(cfg.copy(dnd = on))
+                        },
+                    )
+                }
             }
             if (cfg.dnd && !hasAlarms) {
                 item {

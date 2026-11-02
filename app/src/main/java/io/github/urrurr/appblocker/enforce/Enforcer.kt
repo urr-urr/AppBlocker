@@ -25,6 +25,7 @@ class Enforcer(private val context: Context, private val graph: Graph) {
     private val main = Handler(Looper.getMainLooper())
 
     @Volatile private var service: AccessibilityService? = null
+    private var banner: UsageBanner? = null
     @Volatile var foreground: String? = null
         private set
     @Volatile private var generation = 0L
@@ -37,10 +38,15 @@ class Enforcer(private val context: Context, private val graph: Graph) {
 
     fun attach(s: AccessibilityService) {
         service = s
+        banner = UsageBanner(s)
     }
 
     fun detach(s: AccessibilityService) {
-        if (service === s) service = null
+        if (service === s) {
+            service = null
+            banner?.dismiss(animated = false)
+            banner = null
+        }
         main.removeCallbacks(recheck)
         foreground = null
     }
@@ -73,7 +79,8 @@ class Enforcer(private val context: Context, private val graph: Graph) {
         }
     }
 
-    private data class Outcome(val verdict: Verdict, val recheckInMs: Long?)
+    /** [usedMs] is the app's own usage today, set for apps with a time limit (for the banner). */
+    private data class Outcome(val verdict: Verdict, val recheckInMs: Long?, val usedMs: Long? = null)
 
     private fun decide(pkg: String, now: Long): Outcome {
         val today = Time.dayOf(now)
@@ -120,8 +127,12 @@ class Enforcer(private val context: Context, private val graph: Graph) {
         verdict.remainingMs?.let { rem ->
             if (s.limitReminders) REMINDERS_MS.forEach { t -> if (rem > t) candidates += rem - t }
         }
+        val hasTimeLimit = (limit?.dailyLimitMin ?: 0) > 0 || relevantGroups.any { it.dailyLimitMin > 0 }
+        val used = if (hasTimeLimit) usage[pkg] ?: 0L else null
+        val interval = s.usageBannerIntervalMin * Time.MINUTE_MS
+        if (used != null && interval > 0) candidates += interval - (used % interval)
         candidates += FALLBACK_RECHECK_MS
-        return Outcome(verdict, candidates.min())
+        return Outcome(verdict, candidates.min(), used)
     }
 
     private fun apply(pkg: String, outcome: Outcome) {
@@ -130,18 +141,42 @@ class Enforcer(private val context: Context, private val graph: Graph) {
             block(pkg, v.reason!!, v.groupName)
             return
         }
-        v.remainingMs?.let { maybeRemind(pkg, it) }
+        val warned = v.remainingMs?.let { maybeWarn(pkg, it) } ?: false
+        if (!warned) outcome.usedMs?.let { maybeStepBanner(pkg, it, v.remainingMs) }
         outcome.recheckInMs?.let { main.postDelayed(recheck, it.coerceIn(1_000, 6 * Time.HOUR_MS)) }
     }
 
-    private fun maybeRemind(pkg: String, remainingMs: Long) {
-        if (!graph.settings.value.limitReminders) return
-        val threshold = REMINDERS_MS.firstOrNull { remainingMs <= it + 3_000 && remainingMs > it - 30_000 } ?: return
-        val key = "$pkg:$threshold"
-        synchronized(shownReminders) { if (!shownReminders.add(key)) return }
+    private fun once(key: String): Boolean = synchronized(shownReminders) { shownReminders.add(key) }
+
+    /** Banner shortly before a time limit runs out (5 and 1 minute). */
+    private fun maybeWarn(pkg: String, remainingMs: Long): Boolean {
+        if (!graph.settings.value.limitReminders) return false
+        val threshold = REMINDERS_MS.firstOrNull { remainingMs <= it + 3_000 && remainingMs > it - 30_000 } ?: return false
+        if (!once("$pkg:warn:$threshold")) return false
         val label = graph.apps.label(pkg)
-        Toast.makeText(context, "Noch ${Format.duration(remainingMs)} für $label", Toast.LENGTH_LONG).show()
+        showBanner(pkg, "Noch ${Format.duration(roundUpToMinute(remainingMs))} für $label", "Danach ist für heute Schluss.")
+        return true
     }
+
+    /** Banner at every full interval (default 10 minutes) of today's usage, like Mindful. */
+    private fun maybeStepBanner(pkg: String, usedMs: Long, remainingMs: Long?) {
+        val interval = graph.settings.value.usageBannerIntervalMin * Time.MINUTE_MS
+        if (interval <= 0) return
+        val step = usedMs / interval
+        if (step < 1 || usedMs % interval > STEP_TOLERANCE_MS) return
+        if (!once("$pkg:step:$step")) return
+        val label = graph.apps.label(pkg)
+        val subtitle = remainingMs?.let { "Noch ${Format.duration(roundUpToMinute(it))} bis zum Limit" } ?: "Heute genutzt"
+        showBanner(pkg, "$label · ${Format.duration(step * interval)} heute", subtitle)
+    }
+
+    private fun showBanner(pkg: String, title: String, subtitle: String) {
+        val b = banner
+        if (b != null) b.show(pkg, title, subtitle)
+        else Toast.makeText(context, "$title\n$subtitle", Toast.LENGTH_LONG).show()
+    }
+
+    private fun roundUpToMinute(ms: Long) = (ms + Time.MINUTE_MS - 1) / Time.MINUTE_MS * Time.MINUTE_MS
 
     fun block(pkg: String, reason: BlockReason, detail: String?) {
         val s = service
@@ -154,5 +189,7 @@ class Enforcer(private val context: Context, private val graph: Graph) {
     companion object {
         private val REMINDERS_MS = listOf(5 * Time.MINUTE_MS, 1 * Time.MINUTE_MS)
         private const val FALLBACK_RECHECK_MS = 60_000L
+        /** A step banner is shown if the step was crossed at most this long ago. */
+        private const val STEP_TOLERANCE_MS = 45_000L
     }
 }

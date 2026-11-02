@@ -1,6 +1,12 @@
 package io.github.urrurr.appblocker.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -27,7 +33,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
@@ -76,12 +81,12 @@ fun ScreenScaffold(
 @Composable
 fun SectionHeader(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
     Row(
-        modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 20.dp, bottom = 6.dp),
+        modifier.fillMaxWidth().padding(start = 28.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
@@ -92,16 +97,38 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier, action: (@Composa
 @Composable
 fun InfoCard(
     modifier: Modifier = Modifier,
-    container: Color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp),
+    container: Color = MaterialTheme.colorScheme.surfaceContainer,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val m = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
     val colors = CardDefaults.cardColors(containerColor = container)
+    val shape = RoundedCornerShape(24.dp)
     if (onClick != null) {
-        Card(onClick = onClick, modifier = m, colors = colors) { Column(Modifier.padding(16.dp), content = content) }
+        Card(onClick = onClick, modifier = m, colors = colors, shape = shape) { Column(Modifier.padding(20.dp), content = content) }
     } else {
-        Card(modifier = m, colors = colors) { Column(Modifier.padding(16.dp), content = content) }
+        Card(modifier = m, colors = colors, shape = shape) { Column(Modifier.padding(20.dp), content = content) }
+    }
+}
+
+/** Groups several rows into one rounded card, like the system settings app. */
+@Composable
+fun SettingsCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(vertical = 6.dp), content = content)
+    }
+}
+
+/** Round tonal badge behind an icon. */
+@Composable
+fun IconBadge(icon: ImageVector, modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+              background: Color = MaterialTheme.colorScheme.secondaryContainer) {
+    Box(modifier.size(40.dp).clip(CircleShape).background(background), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -128,7 +155,7 @@ fun SettingRow(
             leading()
             Spacer(Modifier.width(16.dp))
         } else if (icon != null) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+            IconBadge(icon)
             Spacer(Modifier.width(16.dp))
         }
         Column(Modifier.weight(1f)) {
@@ -186,5 +213,57 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+
+/**
+ * App row with a proportional usage bar (share of the most used app), like Digital Wellbeing.
+ */
+@Composable
+fun UsageBarRow(
+    pkg: String,
+    title: String,
+    value: String,
+    fraction: Float,
+    onClick: (() -> Unit)? = null,
+    note: String? = null,
+    barColor: Color = MaterialTheme.colorScheme.primary,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(pkg)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(6.dp))
+            Box(
+                Modifier.fillMaxWidth().height(6.dp).clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            ) {
+                Box(
+                    Modifier.fillMaxWidth(fraction.coerceIn(0.02f, 1f)).height(6.dp).clip(CircleShape).background(barColor)
+                )
+            }
+            if (note != null) {
+                Spacer(Modifier.height(4.dp))
+                Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary)
+            }
+        }
     }
 }

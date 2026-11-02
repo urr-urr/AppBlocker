@@ -37,7 +37,7 @@ Ein Update „über“ Mindful ist nicht möglich: Android installiert Updates n
 
 ## Funktionen
 
-- **Heute**: Bildschirmzeit, Öffnungen, Durchschnitt der letzten 14 Tage, Fortschritt aller Limits, meistgenutzte Apps
+- **Heute**: Bildschirmzeit, Durchschnitt der letzten 14 Tage, Wochenverlauf, Fortschritt aller Limits, meistgenutzte Apps
 - **Statistik**: Wochenansicht der Bildschirmzeit, Tagesliste pro App, Korrekturen, ausgeschlossene Apps separat
 - **Limits pro App**: Tageslimit, maximale Starts pro Tag, erlaubtes Zeitfenster (auch über Mitternacht), App pausieren
 - **Gruppen**: gemeinsames Tageslimit und Zeitfenster für mehrere Apps
@@ -47,7 +47,7 @@ Ein Update „über“ Mindful ist nicht möglich: Android installiert Updates n
 - **Notfallpause**: alle Sperren für einige Minuten aufheben, begrenzte Anzahl pro Tag
 - **Unbesiegbar-Modus**: verschärfen geht immer, lockern nur in einem täglichen Zeitfenster
 - **Schutz**: App-Sperre per Fingerabdruck/PIN, Deinstallationsschutz (Geräteadministrator)
-- **Erinnerungen**: Hinweis 5 und 1 Minute bevor ein Limit greift
+- **Nutzungs-Banner**: kurzer Banner oben bei jedem 10-Minuten-Schritt einer App mit Zeitlimit (Intervall einstellbar), dazu Warnung 5 und 1 Minute bevor ein Limit greift. Wird über die Bedienungshilfe eingeblendet, ohne zusätzliche Berechtigung.
 - **Sicherung**: Import aus Mindful, Export/Import als JSON (Einstellungen, Limits, Gruppen, Verlauf, Korrekturen, Fokus-Sitzungen)
 
 ## Installation auf GrapheneOS

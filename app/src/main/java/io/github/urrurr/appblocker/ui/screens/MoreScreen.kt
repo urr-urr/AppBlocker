@@ -26,7 +26,9 @@ import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.system.Permissions
 import io.github.urrurr.appblocker.ui.Routes
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
+import io.github.urrurr.appblocker.ui.components.SectionHeader
 import io.github.urrurr.appblocker.ui.components.SettingRow
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 
 @Composable
 fun MoreScreen(nav: NavController) {
@@ -38,62 +40,65 @@ fun MoreScreen(nav: NavController) {
     }
     ScreenScaffold(title = "Mehr") { padding ->
         LazyColumn(contentPadding = padding) {
+            item { SectionHeader("Sperren") }
             item {
-                SettingRow(
-                    title = "Schlafenszeit",
-                    subtitle = if (settings.bedtime.enabled)
-                        "${Format.minuteOfDay(settings.bedtime.startMin)} – ${Format.minuteOfDay(settings.bedtime.endMin)} · ${settings.bedtime.apps.size} Apps"
-                    else "Aus",
-                    icon = Icons.Default.Bedtime,
-                    onClick = { nav.navigate(Routes.BEDTIME) },
-                )
+                SettingsCard {
+                    SettingRow(
+                        title = "Schlafenszeit",
+                        subtitle = if (settings.bedtime.enabled)
+                            "${Format.minuteOfDay(settings.bedtime.startMin)} – ${Format.minuteOfDay(settings.bedtime.endMin)} · ${settings.bedtime.apps.size} Apps"
+                        else "Aus",
+                        icon = Icons.Default.Bedtime,
+                        onClick = { nav.navigate(Routes.BEDTIME) },
+                    )
+                    SettingRow(
+                        title = "Websites & Kurzvideos",
+                        subtitle = "${settings.blockedWebsites.size} Websites · ${settings.blockedShorts.size} Kurzvideo-Feeds gesperrt",
+                        icon = Icons.Default.Block,
+                        onClick = { nav.navigate(Routes.CONTENT) },
+                    )
+                }
             }
+            item { SectionHeader("Statistik") }
             item {
-                SettingRow(
-                    title = "Websites & Kurzvideos",
-                    subtitle = "${settings.blockedWebsites.size} Websites · ${settings.blockedShorts.size} Kurzvideo-Feeds gesperrt",
-                    icon = Icons.Default.Block,
-                    onClick = { nav.navigate(Routes.CONTENT) },
-                )
+                SettingsCard {
+                    SettingRow(
+                        title = "Ausgeschlossene Apps",
+                        subtitle = "${settings.excludedApps.size} Apps zählen nicht zur Gesamtzeit",
+                        icon = Icons.Default.PieChart,
+                        onClick = { nav.navigate(Routes.EXCLUDED) },
+                    )
+                }
             }
+            item { SectionHeader("Schutz & System") }
             item {
-                SettingRow(
-                    title = "Ausgeschlossene Apps",
-                    subtitle = "${settings.excludedApps.size} Apps zählen nicht zur Gesamtzeit",
-                    icon = Icons.Default.PieChart,
-                    onClick = { nav.navigate(Routes.EXCLUDED) },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Unbesiegbar-Modus & Schutz",
-                    subtitle = if (settings.invincibleMode) "Aktiv" else "Notfallpause, App-Sperre, Deinstallationsschutz",
-                    icon = Icons.Default.Shield,
-                    onClick = { nav.navigate(Routes.PROTECTION) },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Berechtigungen",
-                    subtitle = if (missing == 0) "Alles Wichtige erteilt" else "$missing wichtige Berechtigung(en) fehlen",
-                    icon = Icons.Default.Security,
-                    onClick = { nav.navigate(Routes.PERMISSIONS) },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Sicherung",
-                    subtitle = "Aus Mindful übernehmen, exportieren, importieren",
-                    icon = Icons.Default.Save,
-                    onClick = { nav.navigate(Routes.BACKUP) },
-                )
+                SettingsCard {
+                    SettingRow(
+                        title = "Unbesiegbar-Modus & Schutz",
+                        subtitle = if (settings.invincibleMode) "Aktiv" else "Notfallpause, Erinnerungen, App-Sperre",
+                        icon = Icons.Default.Shield,
+                        onClick = { nav.navigate(Routes.PROTECTION) },
+                    )
+                    SettingRow(
+                        title = "Berechtigungen",
+                        subtitle = if (missing == 0) "Alles Wichtige erteilt" else "$missing wichtige Berechtigung(en) fehlen",
+                        icon = Icons.Default.Security,
+                        onClick = { nav.navigate(Routes.PERMISSIONS) },
+                    )
+                    SettingRow(
+                        title = "Sicherung",
+                        subtitle = "Aus Mindful übernehmen, exportieren, importieren",
+                        icon = Icons.Default.Save,
+                        onClick = { nav.navigate(Routes.BACKUP) },
+                    )
+                }
             }
             item {
                 Text(
                     "AppBlocker ${BuildConfig.VERSION_NAME} · arbeitet komplett offline, keine Daten verlassen das Gerät.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp),
                 )
                 Spacer(Modifier.height(24.dp))
             }

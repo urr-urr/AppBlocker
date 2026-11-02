@@ -48,6 +48,7 @@ import io.github.urrurr.appblocker.ui.components.NumberDialog
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
 import io.github.urrurr.appblocker.ui.components.SettingRow
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 import io.github.urrurr.appblocker.ui.components.StatTile
 import io.github.urrurr.appblocker.ui.components.SwitchRow
 import io.github.urrurr.appblocker.ui.components.WindowDialog
@@ -136,98 +137,94 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                 }
             }
             item {
-                SwitchRow(
-                    title = "In Gesamtzeit zählen",
-                    subtitle = if (excluded) "Ausgeschlossen – zählt an keinem Tag zur Bildschirmzeit" else "Zählt zur Gesamtbildschirmzeit",
-                    icon = Icons.Default.PieChart,
-                    checked = !excluded,
-                    onCheckedChange = { include ->
-                        g.settings.update { it.copy(excludedApps = if (include) it.excludedApps - pkg else it.excludedApps + pkg) }
-                    },
-                )
+                SettingsCard {
+                    SwitchRow(
+                        title = "In Gesamtzeit zählen",
+                        subtitle = if (excluded) "Ausgeschlossen – zählt an keinem Tag zur Bildschirmzeit" else "Zählt zur Gesamtbildschirmzeit",
+                        icon = Icons.Default.PieChart,
+                        checked = !excluded,
+                        onCheckedChange = { include ->
+                            g.settings.update { it.copy(excludedApps = if (include) it.excludedApps - pkg else it.excludedApps + pkg) }
+                        },
+                    )
+                }
             }
 
             if (isProtected) {
                 item {
                     Text(
                         "Diese App ist systemrelevant (z. B. Launcher, Telefon, Einstellungen) und kann nicht gesperrt werden.",
-                        Modifier.padding(16.dp),
+                        Modifier.padding(horizontal = 28.dp, vertical = 16.dp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             } else {
                 item { SectionHeader("Einschränkungen") }
                 item {
-                    SettingRow(
-                        title = "Tageslimit",
-                        subtitle = if (current.dailyLimitMin > 0) Format.duration(current.dailyLimitMin * 60_000L) else "Kein Limit",
-                        icon = Icons.Default.HourglassBottom,
-                        onClick = { editing = EditField.LIMIT },
-                    )
-                }
-                item {
-                    SettingRow(
-                        title = "Maximal öffnen pro Tag",
-                        subtitle = if (current.launchLimit > 0) "${current.launchLimit}×" else "Unbegrenzt",
-                        icon = Icons.Default.Repeat,
-                        onClick = { editing = EditField.LAUNCHES },
-                    )
-                }
-                item {
-                    SettingRow(
-                        title = "Erlaubte Zeit",
-                        subtitle = current.window?.let { "${Format.minuteOfDay(it.startMin)} – ${Format.minuteOfDay(it.endMin)} Uhr" } ?: "Ganztägig",
-                        icon = Icons.Default.AccessTime,
-                        onClick = { editing = EditField.WINDOW },
-                    )
-                }
-                item {
-                    SwitchRow(
-                        title = "App pausieren",
-                        subtitle = "Sofort komplett sperren",
-                        icon = Icons.Default.PauseCircle,
-                        checked = current.paused,
-                        onCheckedChange = { save(current.copy(paused = it)) },
-                    )
-                }
-                item {
-                    SwitchRow(
-                        title = "Während Fokus sperren",
-                        icon = Icons.Default.CenterFocusStrong,
-                        checked = pkg in settings.focusApps,
-                        onCheckedChange = { on ->
-                            val running = g.focus.openSession.value?.isRunning(System.currentTimeMillis()) == true
-                            guard.run(!on && running) {
-                                g.settings.update { it.copy(focusApps = if (on) it.focusApps + pkg else it.focusApps - pkg) }
-                                g.enforcer.reevaluate()
-                            }
-                        },
-                    )
-                }
-                item {
-                    SwitchRow(
-                        title = "Während Schlafenszeit sperren",
-                        icon = Icons.Default.Bedtime,
-                        checked = pkg in settings.bedtime.apps,
-                        onCheckedChange = { on ->
-                            val new = settings.bedtime.copy(apps = if (on) settings.bedtime.apps + pkg else settings.bedtime.apps - pkg)
-                            guard.run(Guard.isLoosening(settings.bedtime, new)) {
-                                g.settings.update { it.copy(bedtime = new) }
-                            }
-                        },
-                    )
+                    SettingsCard {
+                        SettingRow(
+                            title = "Tageslimit",
+                            subtitle = if (current.dailyLimitMin > 0) Format.duration(current.dailyLimitMin * 60_000L) else "Kein Limit",
+                            icon = Icons.Default.HourglassBottom,
+                            onClick = { editing = EditField.LIMIT },
+                        )
+                        SettingRow(
+                            title = "Maximal öffnen pro Tag",
+                            subtitle = if (current.launchLimit > 0) "${current.launchLimit}×" else "Unbegrenzt",
+                            icon = Icons.Default.Repeat,
+                            onClick = { editing = EditField.LAUNCHES },
+                        )
+                        SettingRow(
+                            title = "Erlaubte Zeit",
+                            subtitle = current.window?.let { "${Format.minuteOfDay(it.startMin)} – ${Format.minuteOfDay(it.endMin)} Uhr" } ?: "Ganztägig",
+                            icon = Icons.Default.AccessTime,
+                            onClick = { editing = EditField.WINDOW },
+                        )
+                        SwitchRow(
+                            title = "App pausieren",
+                            subtitle = "Sofort komplett sperren",
+                            icon = Icons.Default.PauseCircle,
+                            checked = current.paused,
+                            onCheckedChange = { save(current.copy(paused = it)) },
+                        )
+                        SwitchRow(
+                            title = "Während Fokus sperren",
+                            icon = Icons.Default.CenterFocusStrong,
+                            checked = pkg in settings.focusApps,
+                            onCheckedChange = { on ->
+                                val running = g.focus.openSession.value?.isRunning(System.currentTimeMillis()) == true
+                                guard.run(!on && running) {
+                                    g.settings.update { it.copy(focusApps = if (on) it.focusApps + pkg else it.focusApps - pkg) }
+                                    g.enforcer.reevaluate()
+                                }
+                            },
+                        )
+                        SwitchRow(
+                            title = "Während Schlafenszeit sperren",
+                            icon = Icons.Default.Bedtime,
+                            checked = pkg in settings.bedtime.apps,
+                            onCheckedChange = { on ->
+                                val new = settings.bedtime.copy(apps = if (on) settings.bedtime.apps + pkg else settings.bedtime.apps - pkg)
+                                guard.run(Guard.isLoosening(settings.bedtime, new)) {
+                                    g.settings.update { it.copy(bedtime = new) }
+                                }
+                            },
+                        )
+                    }
                 }
                 val memberOf = groups.filter { pkg in it.packages }
                 if (memberOf.isNotEmpty()) {
                     item { SectionHeader("Gruppen") }
-                    memberOf.forEach { group ->
-                        item(key = "group" + group.id) {
-                            SettingRow(
-                                title = group.name,
-                                subtitle = groupSummary(group),
-                                icon = Icons.Default.Folder,
-                                onClick = { nav.navigate(Routes.group(group.id)) },
-                            )
+                    item {
+                        SettingsCard {
+                            memberOf.forEach { group ->
+                                SettingRow(
+                                    title = group.name,
+                                    subtitle = groupSummary(group),
+                                    icon = Icons.Default.Folder,
+                                    onClick = { nav.navigate(Routes.group(group.id)) },
+                                )
+                            }
                         }
                     }
                 }

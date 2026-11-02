@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -16,7 +15,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +34,7 @@ import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.ui.components.DurationDialog
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 import io.github.urrurr.appblocker.ui.components.SettingRow
 import io.github.urrurr.appblocker.ui.components.SwitchRow
 import io.github.urrurr.appblocker.ui.components.TextInputDialog
@@ -65,56 +64,60 @@ fun ContentScreen(nav: NavController) {
                         "Chromium, Firefox/Fennec/IronFox, Brave, DuckDuckGo) bzw. die Kurzvideo-Ansicht der Apps wird erkannt.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
                 )
             }
             item { SectionHeader("Kurzvideos") }
-            items(ShortsPlatform.entries) { p ->
-                SwitchRow(
-                    title = p.label,
-                    icon = Icons.Default.Slideshow,
-                    checked = settings.isShortsBlocked(p),
-                    onCheckedChange = { on ->
-                        save { it.copy(blockedShorts = if (on) it.blockedShorts + p.name else it.blockedShorts - p.name) }
-                    },
-                )
-            }
             item {
-                val used = g.contentGuard.shortsUsedToday()
-                SettingRow(
-                    title = "Tägliches Kontingent",
-                    subtitle = if (settings.shortsAllowanceMin == 0) "Keins – sofort sperren"
-                    else "${Format.duration(settings.shortsAllowanceMin * 60_000L)} pro Tag · heute genutzt: ${Format.duration(used)}",
-                    icon = Icons.Default.HourglassBottom,
-                    onClick = { editAllowance = true },
-                )
+                SettingsCard {
+                    ShortsPlatform.entries.forEach { p ->
+                        SwitchRow(
+                            title = p.label,
+                            icon = Icons.Default.Slideshow,
+                            checked = settings.isShortsBlocked(p),
+                            onCheckedChange = { on ->
+                                save { it.copy(blockedShorts = if (on) it.blockedShorts + p.name else it.blockedShorts - p.name) }
+                            },
+                        )
+                    }
+                    val used = g.contentGuard.shortsUsedToday()
+                    SettingRow(
+                        title = "Tägliches Kontingent",
+                        subtitle = if (settings.shortsAllowanceMin == 0) "Keins – sofort sperren"
+                        else "${Format.duration(settings.shortsAllowanceMin * 60_000L)} pro Tag · heute genutzt: ${Format.duration(used)}",
+                        icon = Icons.Default.HourglassBottom,
+                        onClick = { editAllowance = true },
+                    )
+                }
             }
 
             item { SectionHeader("Websites") }
             item {
-                SwitchRow(
-                    title = "Erotik-Websites sperren",
-                    subtitle = "Integrierte Liste und Schlüsselwörter",
-                    icon = Icons.Default.NoAdultContent,
-                    checked = settings.blockAdultSites,
-                    onCheckedChange = { on -> save { it.copy(blockAdultSites = on) } },
-                )
-            }
-            items(settings.blockedWebsites.sorted(), key = { it }) { domain ->
-                SettingRow(
-                    title = domain,
-                    icon = Icons.Default.Language,
-                    trailing = {
-                        IconButton(onClick = { save { it.copy(blockedWebsites = it.blockedWebsites - domain) } }) {
-                            Icon(Icons.Default.Delete, "Entfernen")
-                        }
-                    },
-                )
-            }
-            item {
-                TextButton(onClick = { adding = true }, modifier = Modifier.padding(horizontal = 8.dp)) {
-                    Icon(Icons.Default.Add, null)
-                    Text("Website hinzufügen")
+                SettingsCard {
+                    SwitchRow(
+                        title = "Erotik-Websites sperren",
+                        subtitle = "Integrierte Liste und Schlüsselwörter",
+                        icon = Icons.Default.NoAdultContent,
+                        checked = settings.blockAdultSites,
+                        onCheckedChange = { on -> save { it.copy(blockAdultSites = on) } },
+                    )
+                    settings.blockedWebsites.sorted().forEach { domain ->
+                        SettingRow(
+                            title = domain,
+                            icon = Icons.Default.Language,
+                            trailing = {
+                                IconButton(onClick = { save { it.copy(blockedWebsites = it.blockedWebsites - domain) } }) {
+                                    Icon(Icons.Default.Delete, "Entfernen")
+                                }
+                            },
+                        )
+                    }
+                    SettingRow(
+                        title = "Website hinzufügen",
+                        icon = Icons.Default.Add,
+                        onClick = { adding = true },
+                        trailing = null,
+                    )
                 }
                 Spacer(Modifier.height(24.dp))
             }

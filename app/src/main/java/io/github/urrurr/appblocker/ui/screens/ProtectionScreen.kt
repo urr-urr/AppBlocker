@@ -3,6 +3,9 @@ package io.github.urrurr.appblocker.ui.screens
 import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,6 +18,8 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,12 +43,14 @@ import io.github.urrurr.appblocker.ui.components.NumberDialog
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
 import io.github.urrurr.appblocker.ui.components.SettingRow
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 import io.github.urrurr.appblocker.ui.components.SwitchRow
 import io.github.urrurr.appblocker.ui.components.TimeOfDayDialog
 import io.github.urrurr.appblocker.ui.rememberGuard
 
 private enum class ProtectionEdit { WINDOW_START, WINDOW_LENGTH, PAUSES, PAUSE_MINUTES }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProtectionScreen(nav: NavController) {
     val context = LocalContext.current
@@ -95,87 +102,107 @@ fun ProtectionScreen(nav: NavController) {
                     }
                 }
             }
+            item { SectionHeader("Unbesiegbar-Modus") }
             item {
-                SwitchRow(
-                    title = "Unbesiegbar-Modus",
-                    icon = Icons.Default.Shield,
-                    checked = settings.invincibleMode,
-                    onCheckedChange = { on -> if (on) confirmInvincible = true else save { it.copy(invincibleMode = false) } },
-                )
+                SettingsCard {
+                    SwitchRow(
+                        title = "Unbesiegbar-Modus",
+                        icon = Icons.Default.Shield,
+                        checked = settings.invincibleMode,
+                        onCheckedChange = { on -> if (on) confirmInvincible = true else save { it.copy(invincibleMode = false) } },
+                    )
+                    SettingRow(
+                        title = "Zeitfenster zum Lockern",
+                        subtitle = "${Format.minuteOfDay(settings.unlockWindow.startMin)} – ${Format.minuteOfDay(settings.unlockWindow.endMin)} Uhr",
+                        icon = Icons.Default.AccessTime,
+                        onClick = { edit = ProtectionEdit.WINDOW_START },
+                    )
+                    SettingRow(
+                        title = "Länge des Zeitfensters",
+                        subtitle = "${settings.unlockWindowLengthMin} Min.",
+                        icon = Icons.Default.Timer,
+                        onClick = { edit = ProtectionEdit.WINDOW_LENGTH },
+                    )
+                }
             }
+            item { SectionHeader("Schutz") }
             item {
-                SettingRow(
-                    title = "Zeitfenster zum Lockern",
-                    subtitle = "${Format.minuteOfDay(settings.unlockWindow.startMin)} – ${Format.minuteOfDay(settings.unlockWindow.endMin)} Uhr",
-                    icon = Icons.Default.AccessTime,
-                    onClick = { edit = ProtectionEdit.WINDOW_START },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Länge des Zeitfensters",
-                    subtitle = "${settings.unlockWindowLengthMin} Min.",
-                    icon = Icons.Default.Timer,
-                    onClick = { edit = ProtectionEdit.WINDOW_LENGTH },
-                )
-            }
-            item {
-                SwitchRow(
-                    title = "Deinstallationsschutz",
-                    subtitle = if (adminActive) "Geräteadministrator aktiv. Im Unbesiegbar-Modus wird die Deaktivierungsseite blockiert."
-                    else "Aktiviert AppBlocker als Geräteadministrator",
-                    icon = Icons.Default.DeleteForever,
-                    checked = settings.uninstallProtection && adminActive,
-                    onCheckedChange = { on ->
-                        if (on) {
-                            if (adminActive) g.settings.update { it.copy(uninstallProtection = true) }
-                            else adminLauncher.launch(Permissions.deviceAdminIntent(context))
-                        } else {
-                            guard.run(loosening = true) {
-                                g.settings.update { it.copy(uninstallProtection = false) }
-                                Permissions.removeDeviceAdmin(context)
-                                adminCheck++
+                SettingsCard {
+                    SwitchRow(
+                        title = "Deinstallationsschutz",
+                        subtitle = if (adminActive) "Geräteadministrator aktiv. Im Unbesiegbar-Modus wird die Deaktivierungsseite blockiert."
+                        else "Aktiviert AppBlocker als Geräteadministrator",
+                        icon = Icons.Default.DeleteForever,
+                        checked = settings.uninstallProtection && adminActive,
+                        onCheckedChange = { on ->
+                            if (on) {
+                                if (adminActive) g.settings.update { it.copy(uninstallProtection = true) }
+                                else adminLauncher.launch(Permissions.deviceAdminIntent(context))
+                            } else {
+                                guard.run(loosening = true) {
+                                    g.settings.update { it.copy(uninstallProtection = false) }
+                                    Permissions.removeDeviceAdmin(context)
+                                    adminCheck++
+                                }
                             }
-                        }
-                    },
-                )
+                        },
+                    )
+                    SwitchRow(
+                        title = "App-Sperre",
+                        subtitle = "AppBlocker nur mit Fingerabdruck/PIN öffnen",
+                        icon = Icons.Default.Fingerprint,
+                        checked = settings.appLock,
+                        onCheckedChange = { on -> save { it.copy(appLock = on) } },
+                    )
+                }
             }
-            item {
-                SwitchRow(
-                    title = "App-Sperre",
-                    subtitle = "AppBlocker nur mit Fingerabdruck/PIN öffnen",
-                    icon = Icons.Default.Fingerprint,
-                    checked = settings.appLock,
-                    onCheckedChange = { on -> save { it.copy(appLock = on) } },
-                )
-            }
-
             item { SectionHeader("Notfallpause") }
             item {
-                SettingRow(
-                    title = "Pausen pro Tag",
-                    subtitle = "${settings.emergencyPausesPerDay}",
-                    icon = Icons.Default.Numbers,
-                    onClick = { edit = ProtectionEdit.PAUSES },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Dauer einer Pause",
-                    subtitle = "${settings.emergencyPauseMinutes} Min.",
-                    icon = Icons.Default.Timer,
-                    onClick = { edit = ProtectionEdit.PAUSE_MINUTES },
-                )
+                SettingsCard {
+                    SettingRow(
+                        title = "Pausen pro Tag",
+                        subtitle = "${settings.emergencyPausesPerDay}",
+                        icon = Icons.Default.Numbers,
+                        onClick = { edit = ProtectionEdit.PAUSES },
+                    )
+                    SettingRow(
+                        title = "Dauer einer Pause",
+                        subtitle = "${settings.emergencyPauseMinutes} Min.",
+                        icon = Icons.Default.Timer,
+                        onClick = { edit = ProtectionEdit.PAUSE_MINUTES },
+                    )
+                }
             }
             item { SectionHeader("Erinnerungen") }
             item {
-                SwitchRow(
-                    title = "Vor Ablauf eines Limits erinnern",
-                    subtitle = "Kurzer Hinweis 5 und 1 Minute vor dem Sperren",
-                    icon = Icons.Default.NotificationsActive,
-                    checked = settings.limitReminders,
-                    onCheckedChange = { on -> g.settings.update { it.copy(limitReminders = on) } },
-                )
+                SettingsCard {
+                    SettingRow(
+                        title = "Nutzungs-Banner",
+                        subtitle = if (settings.usageBannerIntervalMin > 0)
+                            "Kurzer Banner oben alle ${settings.usageBannerIntervalMin} Min. Nutzung einer App mit Zeitlimit"
+                        else "Aus",
+                        icon = Icons.Default.ViewAgenda,
+                    )
+                    FlowRow(
+                        Modifier.padding(start = 72.dp, end = 16.dp, bottom = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listOf(0, 5, 10, 15, 30).forEach { m ->
+                            FilterChip(
+                                selected = settings.usageBannerIntervalMin == m,
+                                onClick = { g.settings.update { it.copy(usageBannerIntervalMin = m) } },
+                                label = { Text(if (m == 0) "Aus" else "$m Min.") },
+                            )
+                        }
+                    }
+                    SwitchRow(
+                        title = "Vor Ablauf eines Limits warnen",
+                        subtitle = "Banner 5 und 1 Minute vor dem Sperren",
+                        icon = Icons.Default.NotificationsActive,
+                        checked = settings.limitReminders,
+                        onCheckedChange = { on -> g.settings.update { it.copy(limitReminders = on) } },
+                    )
+                }
                 Spacer(Modifier.height(24.dp))
             }
         }

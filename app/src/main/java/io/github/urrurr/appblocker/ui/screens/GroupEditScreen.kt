@@ -41,6 +41,7 @@ import io.github.urrurr.appblocker.ui.components.DurationDialog
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
 import io.github.urrurr.appblocker.ui.components.SettingRow
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 import io.github.urrurr.appblocker.ui.components.SwitchRow
 import io.github.urrurr.appblocker.ui.components.WindowDialog
 import io.github.urrurr.appblocker.ui.rememberGuard
@@ -94,28 +95,26 @@ fun GroupEditScreen(nav: NavController, id: Long) {
                 )
             }
             item {
-                SwitchRow(
-                    title = "Aktiv",
-                    icon = Icons.Default.PowerSettingsNew,
-                    checked = draft.enabled,
-                    onCheckedChange = { draft = draft.copy(enabled = it) },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Gemeinsames Tageslimit",
-                    subtitle = if (draft.dailyLimitMin > 0) Format.duration(draft.dailyLimitMin * 60_000L) else "Kein Limit",
-                    icon = Icons.Default.HourglassBottom,
-                    onClick = { editLimit = true },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Erlaubte Zeit",
-                    subtitle = draft.window?.let { "${Format.minuteOfDay(it.startMin)} – ${Format.minuteOfDay(it.endMin)} Uhr" } ?: "Ganztägig",
-                    icon = Icons.Default.AccessTime,
-                    onClick = { editWindow = true },
-                )
+                SettingsCard {
+                    SwitchRow(
+                        title = "Aktiv",
+                        icon = Icons.Default.PowerSettingsNew,
+                        checked = draft.enabled,
+                        onCheckedChange = { draft = draft.copy(enabled = it) },
+                    )
+                    SettingRow(
+                        title = "Gemeinsames Tageslimit",
+                        subtitle = if (draft.dailyLimitMin > 0) Format.duration(draft.dailyLimitMin * 60_000L) else "Kein Limit",
+                        icon = Icons.Default.HourglassBottom,
+                        onClick = { editLimit = true },
+                    )
+                    SettingRow(
+                        title = "Erlaubte Zeit",
+                        subtitle = draft.window?.let { "${Format.minuteOfDay(it.startMin)} – ${Format.minuteOfDay(it.endMin)} Uhr" } ?: "Ganztägig",
+                        icon = Icons.Default.AccessTime,
+                        onClick = { editWindow = true },
+                    )
+                }
             }
             item {
                 SectionHeader("Apps (${draft.packages.size})") {

@@ -111,6 +111,8 @@ data class AppSettings(
     val emergencyPauseMinutes: Int = 5,
 
     val limitReminders: Boolean = true,
+    /** Banner every N minutes of usage of an app with a time limit, 0 = off. */
+    val usageBannerIntervalMin: Int = 10,
 
     // Focus
     val focusApps: Set<String> = emptySet(),
@@ -144,6 +146,7 @@ data class AppSettings(
         .put("emergencyPausesPerDay", emergencyPausesPerDay)
         .put("emergencyPauseMinutes", emergencyPauseMinutes)
         .put("limitReminders", limitReminders)
+        .put("usageBannerIntervalMin", usageBannerIntervalMin)
         .put("focusApps", JSONArray(focusApps.toList()))
         .put("focusDnd", focusDnd)
         .put("focusLastDurationMin", focusLastDurationMin)
@@ -169,6 +172,7 @@ data class AppSettings(
                 emergencyPausesPerDay = o.optInt("emergencyPausesPerDay", d.emergencyPausesPerDay),
                 emergencyPauseMinutes = o.optInt("emergencyPauseMinutes", d.emergencyPauseMinutes),
                 limitReminders = o.optBoolean("limitReminders", d.limitReminders),
+                usageBannerIntervalMin = o.optInt("usageBannerIntervalMin", d.usageBannerIntervalMin),
                 focusApps = o.optJSONArray("focusApps").toStringSet(),
                 focusDnd = o.optBoolean("focusDnd", d.focusDnd),
                 focusLastDurationMin = o.optInt("focusLastDurationMin", d.focusLastDurationMin),

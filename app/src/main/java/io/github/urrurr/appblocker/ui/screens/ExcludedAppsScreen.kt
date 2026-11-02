@@ -1,9 +1,10 @@
 package io.github.urrurr.appblocker.ui.screens
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -27,6 +28,7 @@ import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.ui.components.AppRow
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 
 /**
  * Apps excluded here are left out of every total: today, past days, weekly chart and averages.
@@ -67,7 +69,7 @@ fun ExcludedAppsScreen(nav: NavController) {
                         "Limits gelten weiterhin.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(horizontal = 28.dp, vertical = 16.dp),
                 )
             }
             item {
@@ -79,16 +81,28 @@ fun ExcludedAppsScreen(nav: NavController) {
                 )
             }
             item { SectionHeader("Ausgeschlossen (${excluded.size})") }
-            items(excluded, key = { "x" + it.first }) { (pkg, label) ->
-                AppRow(pkg, label, onClick = { toggle(pkg, false) }, trailing = {
-                    Switch(checked = false, onCheckedChange = { toggle(pkg, !it) })
-                })
+            item {
+                SettingsCard {
+                    if (excluded.isEmpty()) {
+                        Text("Keine", Modifier.padding(20.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    excluded.forEach { (pkg, label) ->
+                        AppRow(pkg, label, onClick = { toggle(pkg, false) }, trailing = {
+                            Switch(checked = false, onCheckedChange = { toggle(pkg, !it) })
+                        })
+                    }
+                }
             }
             item { SectionHeader("Werden gezählt") }
-            items(included, key = { "i" + it.first }) { (pkg, label) ->
-                AppRow(pkg, label, onClick = { toggle(pkg, true) }, trailing = {
-                    Switch(checked = true, onCheckedChange = { toggle(pkg, !it) })
-                })
+            item {
+                SettingsCard {
+                    included.forEach { (pkg, label) ->
+                        AppRow(pkg, label, onClick = { toggle(pkg, true) }, trailing = {
+                            Switch(checked = true, onCheckedChange = { toggle(pkg, !it) })
+                        })
+                    }
+                }
+                Spacer(Modifier.height(24.dp))
             }
         }
     }

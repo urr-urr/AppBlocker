@@ -39,6 +39,7 @@ import io.github.urrurr.appblocker.system.Permissions
 import io.github.urrurr.appblocker.ui.components.InfoCard
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 import io.github.urrurr.appblocker.ui.components.SettingRow
 
 private data class PermissionItem(
@@ -103,21 +104,23 @@ private fun permissionItems(): Pair<List<PermissionItem>, List<PermissionItem>> 
 }
 
 private fun LazyListScope.permissionList(items: List<PermissionItem>) {
-    items.forEach { p ->
-        item(key = p.title) {
-            SettingRow(
-                title = p.title,
-                subtitle = p.description,
-                icon = p.icon,
-                onClick = if (p.granted) null else p.onRequest,
-                trailing = {
-                    Icon(
-                        if (p.granted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                        if (p.granted) "Erteilt" else "Fehlt",
-                        tint = if (p.granted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                    )
-                },
-            )
+    item {
+        SettingsCard {
+            items.forEach { p ->
+                SettingRow(
+                    title = p.title,
+                    subtitle = p.description,
+                    icon = p.icon,
+                    onClick = if (p.granted) null else p.onRequest,
+                    trailing = {
+                        Icon(
+                            if (p.granted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                            if (p.granted) "Erteilt" else "Fehlt",
+                            tint = if (p.granted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        )
+                    },
+                )
+            }
         }
     }
 }
@@ -155,7 +158,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     }
                 }
                 item { SectionHeader("Von Mindful wechseln?") }
-                item { MindfulImportRow() }
+                item { SettingsCard { MindfulImportRow() } }
                 item {
                     InfoCard {
                         Text(

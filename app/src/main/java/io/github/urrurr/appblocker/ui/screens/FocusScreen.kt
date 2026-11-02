@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.DoNotDisturbOn
@@ -55,6 +54,7 @@ import io.github.urrurr.appblocker.ui.components.InfoCard
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SectionHeader
 import io.github.urrurr.appblocker.ui.components.SettingRow
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 import io.github.urrurr.appblocker.ui.components.StatTile
 import io.github.urrurr.appblocker.ui.components.SwitchRow
 import io.github.urrurr.appblocker.ui.rememberGuard
@@ -136,24 +136,24 @@ fun FocusScreen(nav: NavController) {
                     }
                 }
                 item {
-                    SettingRow(
-                        title = "Gesperrte Apps",
-                        subtitle = if (settings.focusApps.isEmpty()) "Keine ausgewählt" else "${settings.focusApps.size} Apps während Fokus gesperrt",
-                        icon = Icons.Default.Apps,
-                        onClick = { pickApps = true },
-                    )
-                }
-                item {
-                    SwitchRow(
-                        title = "„Nicht stören“ einschalten",
-                        subtitle = if (hasDnd) null else "Erfordert Zugriff auf „Nicht stören“",
-                        icon = Icons.Default.DoNotDisturbOn,
-                        checked = settings.focusDnd && hasDnd,
-                        onCheckedChange = { on ->
-                            if (on && !hasDnd) Permissions.open(context, Permissions.dndIntent())
-                            else g.settings.update { it.copy(focusDnd = on) }
-                        },
-                    )
+                    SettingsCard {
+                        SettingRow(
+                            title = "Gesperrte Apps",
+                            subtitle = if (settings.focusApps.isEmpty()) "Keine ausgewählt" else "${settings.focusApps.size} Apps während Fokus gesperrt",
+                            icon = Icons.Default.Apps,
+                            onClick = { pickApps = true },
+                        )
+                        SwitchRow(
+                            title = "„Nicht stören“ einschalten",
+                            subtitle = if (hasDnd) null else "Erfordert Zugriff auf „Nicht stören“",
+                            icon = Icons.Default.DoNotDisturbOn,
+                            checked = settings.focusDnd && hasDnd,
+                            onCheckedChange = { on ->
+                                if (on && !hasDnd) Permissions.open(context, Permissions.dndIntent())
+                                else g.settings.update { it.copy(focusDnd = on) }
+                            },
+                        )
+                    }
                 }
                 item {
                     Button(
@@ -180,7 +180,7 @@ fun FocusScreen(nav: NavController) {
             }
             if (finished.isNotEmpty()) {
                 item { SectionHeader("Verlauf") }
-                items(finished.take(30), key = { it.id }) { s -> SessionRow(s, now) }
+                item { SettingsCard { finished.take(30).forEach { s -> SessionRow(s, now) } } }
             }
             item { Spacer(Modifier.height(24.dp)) }
         }

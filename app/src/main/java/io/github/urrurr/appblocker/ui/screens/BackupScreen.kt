@@ -27,6 +27,7 @@ import io.github.urrurr.appblocker.graph
 import io.github.urrurr.appblocker.ui.components.ConfirmDialog
 import io.github.urrurr.appblocker.ui.components.ScreenScaffold
 import io.github.urrurr.appblocker.ui.components.SettingRow
+import io.github.urrurr.appblocker.ui.components.SettingsCard
 import io.github.urrurr.appblocker.ui.rememberGuard
 import kotlinx.coroutines.launch
 
@@ -54,7 +55,7 @@ fun BackupScreen(nav: NavController) {
     ScreenScaffold(title = "Sicherung", onBack = { nav.popBackStack() }) { padding ->
         LazyColumn(contentPadding = padding) {
             item { io.github.urrurr.appblocker.ui.components.SectionHeader("Von Mindful wechseln") }
-            item { MindfulImportRow() }
+            item { SettingsCard { MindfulImportRow() } }
             item { io.github.urrurr.appblocker.ui.components.SectionHeader("AppBlocker-Sicherung") }
             item {
                 Text(
@@ -66,22 +67,22 @@ fun BackupScreen(nav: NavController) {
                 )
             }
             item {
-                SettingRow(
-                    title = "Exportieren",
-                    subtitle = "Sicherungsdatei erstellen",
-                    icon = Icons.Default.Upload,
-                    onClick = { exportLauncher.launch("appblocker-${Time.date(Time.today())}.json") },
-                )
-            }
-            item {
-                SettingRow(
-                    title = "Importieren",
-                    subtitle = "Ersetzt Limits, Gruppen, Korrekturen und Einstellungen",
-                    icon = Icons.Default.Download,
-                    onClick = {
-                        guard.run(g.settings.value.invincibleMode) { importLauncher.launch(arrayOf("application/json", "*/*")) }
-                    },
-                )
+                SettingsCard {
+                    SettingRow(
+                        title = "Exportieren",
+                        subtitle = "Sicherungsdatei erstellen",
+                        icon = Icons.Default.Upload,
+                        onClick = { exportLauncher.launch("appblocker-${Time.date(Time.today())}.json") },
+                    )
+                    SettingRow(
+                        title = "Importieren",
+                        subtitle = "Ersetzt Limits, Gruppen, Korrekturen und Einstellungen",
+                        icon = Icons.Default.Download,
+                        onClick = {
+                            guard.run(g.settings.value.invincibleMode) { importLauncher.launch(arrayOf("application/json", "*/*")) }
+                        },
+                    )
+                }
             }
         }
     }
