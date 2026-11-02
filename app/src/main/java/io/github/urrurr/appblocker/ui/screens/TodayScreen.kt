@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AssistChip
@@ -55,8 +54,7 @@ fun TodayScreen(nav: NavController) {
     LiveUsageRefresher()
     val now = rememberNow(1_000)
     val today = Time.dayOf(now)
-    val weekFrom = today - 6
-    val days by remember(today) { g.usage.observeDays(weekFrom, today) }
+    val days by remember(today) { g.usage.observeDays(today - AVERAGE_DAYS, today) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val day = days.lastOrNull() ?: DayUsage.empty(today)
     val settings by g.settings.state.collectAsStateWithLifecycle()
@@ -67,6 +65,7 @@ fun TodayScreen(nav: NavController) {
     val hasUsage = rememberOnResume { Permissions.usageAccess(context) }
     val hasAccessibility = rememberOnResume { Permissions.accessibility(context) }
 
+    // Average over the previous 14 days; days without any recorded usage (no data yet) are skipped.
     val previous = days.dropLast(1).filter { it.totalMs > 0 }
     val avg = if (previous.isEmpty()) null else previous.sumOf { it.totalMs } / previous.size
 
@@ -101,8 +100,7 @@ fun TodayScreen(nav: NavController) {
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth()) {
                         StatTile("Geöffnet", "${day.totalLaunches}×", Modifier.weight(1f))
-                        StatTile("Ø letzte 6 Tage", avg?.let { Format.duration(it) } ?: "–", Modifier.weight(1f))
-                        StatTile("Daten", Format.bytes(day.totalWifi + day.totalMobile), Modifier.weight(1f))
+                        StatTile("Ø letzte $AVERAGE_DAYS Tage", avg?.let { Format.duration(it) } ?: "–", Modifier.weight(1f))
                     }
                     if (day.excluded.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
@@ -120,7 +118,7 @@ fun TodayScreen(nav: NavController) {
                 val running = session?.takeIf { it.isRunning(now) }
                 val bedtimeActive = settings.bedtime.isActive(now)
                 val emergencyActive = emergency.until > now
-                if (running != null || bedtimeActive || emergencyActive || settings.invincibleMode) {
+                if (running != null || bedtimeActive || emergencyActive) {
                     FlowRow(
                         Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -147,13 +145,6 @@ fun TodayScreen(nav: NavController) {
                                 label = { Text("Notfallpause bis ${Format.time(emergency.until)}") },
                                 leadingIcon = { Icon(Icons.Default.Timer, null) },
                                 colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                            )
-                        }
-                        if (settings.invincibleMode) {
-                            AssistChip(
-                                onClick = { nav.navigate(Routes.PROTECTION) },
-                                label = { Text("Unbesiegbar") },
-                                leadingIcon = { Icon(Icons.Default.Shield, null) },
                             )
                         }
                     }
@@ -216,6 +207,8 @@ fun TodayScreen(nav: NavController) {
         }
     }
 }
+
+private const val AVERAGE_DAYS = 14
 
 @Composable
 private fun LimitProgress(title: String, used: Long, limitMs: Long, onClick: () -> Unit) {

@@ -47,15 +47,6 @@ object Format {
 
     fun minuteOfDay(min: Int): String = String.format(Locale.ROOT, "%02d:%02d", (min / 60) % 24, min % 60)
 
-    fun bytes(bytes: Long): String {
-        if (bytes < 1024) return "$bytes B"
-        val kb = bytes / 1024.0
-        if (kb < 1024) return String.format(Locale.GERMANY, "%.0f KB", kb)
-        val mb = kb / 1024.0
-        if (mb < 1024) return String.format(Locale.GERMANY, "%.1f MB", mb)
-        return String.format(Locale.GERMANY, "%.2f GB", mb / 1024.0)
-    }
-
     private val dayFormatter = DateTimeFormatter.ofPattern("EEEE, d. MMMM", Locale.GERMANY)
     private val shortDayFormatter = DateTimeFormatter.ofPattern("EE, d.M.", Locale.GERMANY)
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.GERMANY)

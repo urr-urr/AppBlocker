@@ -21,9 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,22 +53,6 @@ import io.github.urrurr.appblocker.usage.AppDayUsage
 import io.github.urrurr.appblocker.usage.DayUsage
 import java.time.temporal.IsoFields
 
-enum class Metric(val label: String) { SCREEN("Bildschirmzeit"), WIFI("WLAN"), MOBILE("Mobil") }
-
-fun AppDayUsage.metric(m: Metric): Long = when (m) {
-    Metric.SCREEN -> effectiveMs
-    Metric.WIFI -> wifiBytes
-    Metric.MOBILE -> mobileBytes
-}
-
-fun DayUsage.metric(m: Metric): Long = when (m) {
-    Metric.SCREEN -> totalMs
-    Metric.WIFI -> totalWifi
-    Metric.MOBILE -> totalMobile
-}
-
-fun formatMetric(m: Metric, v: Long): String = if (m == Metric.SCREEN) Format.duration(v) else Format.bytes(v)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatsScreen(nav: NavController) {
@@ -81,7 +62,6 @@ fun StatsScreen(nav: NavController) {
     val today = Time.today()
     var weekStart by rememberSaveable { mutableLongStateOf(Time.mondayOf(today)) }
     var selectedDay by rememberSaveable { mutableLongStateOf(today) }
-    var metric by rememberSaveable { mutableStateOf(Metric.SCREEN) }
     var showExcluded by rememberSaveable { mutableStateOf(false) }
     var sheetFor by remember { mutableStateOf<Pair<Day, String>?>(null) }
     var addForDay by remember { mutableStateOf<Day?>(null) }
@@ -90,23 +70,12 @@ fun StatsScreen(nav: NavController) {
     val days by remember(weekStart) { g.usage.observeDays(weekStart, weekStart + 6) }
         .collectAsStateWithLifecycle(initialValue = (0..6).map { DayUsage.empty(weekStart + it) })
     val day = days.firstOrNull { it.day == selectedDay } ?: DayUsage.empty(selectedDay)
-    val pastDays = days.filter { it.day <= today && it.metric(metric) > 0 }
-    val weekTotal = days.sumOf { it.metric(metric) }
+    val pastDays = days.filter { it.day <= today && it.totalMs > 0 }
+    val weekTotal = days.sumOf { it.totalMs }
     val week = Time.date(weekStart).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
 
     ScreenScaffold(title = "Statistik") { padding ->
         LazyColumn(contentPadding = padding) {
-            item {
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-                    Metric.entries.forEachIndexed { i, m ->
-                        SegmentedButton(
-                            selected = metric == m,
-                            onClick = { metric = m },
-                            shape = SegmentedButtonDefaults.itemShape(i, Metric.entries.size),
-                        ) { Text(m.label) }
-                    }
-                }
-            }
             item {
                 InfoCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -128,19 +97,19 @@ fun StatsScreen(nav: NavController) {
                     }
                     Spacer(Modifier.height(8.dp))
                     BarChart(
-                        values = days.map { it.metric(metric) },
+                        values = days.map { it.totalMs },
                         labels = (0..6).map { Time.shortWeekday(it) },
                         selected = (selectedDay - weekStart).toInt().takeIf { it in 0..6 },
                         onSelect = { selectedDay = weekStart + it },
                         enabled = { weekStart + it <= today },
-                        valueLabel = { if (metric == Metric.SCREEN) Format.durationShort(it) else Format.bytes(it) },
+                        valueLabel = { Format.durationShort(it) },
                     )
                     Spacer(Modifier.height(12.dp))
                     Row {
-                        StatTile("Woche gesamt", formatMetric(metric, weekTotal), Modifier.weight(1f))
+                        StatTile("Woche gesamt", Format.duration(weekTotal), Modifier.weight(1f))
                         StatTile(
                             "Ø pro Tag",
-                            if (pastDays.isEmpty()) "–" else formatMetric(metric, pastDays.sumOf { it.metric(metric) } / pastDays.size),
+                            if (pastDays.isEmpty()) "–" else Format.duration(pastDays.sumOf { it.totalMs } / pastDays.size),
                             Modifier.weight(1f),
                         )
                     }
@@ -150,25 +119,23 @@ fun StatsScreen(nav: NavController) {
             item {
                 SectionHeader(Format.day(selectedDay)) {
                     Text(
-                        formatMetric(metric, day.metric(metric)),
+                        Format.duration(day.totalMs),
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.padding(end = 8.dp),
                     )
                 }
             }
             val corrected = day.apps.count { it.corrected }
-            if (metric == Metric.SCREEN) {
-                item {
-                    Text(
-                        "Tippe auf eine App, um ihre Nutzung an diesem Tag zu korrigieren" +
-                            (if (corrected > 0) " · $corrected korrigiert" else "") + ".",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                }
+            item {
+                Text(
+                    "Tippe auf eine App, um ihre Nutzung an diesem Tag zu korrigieren" +
+                        (if (corrected > 0) " · $corrected korrigiert" else "") + ".",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
             }
-            val list = day.included.filter { it.metric(metric) > 0 || it.corrected }.sortedByDescending { it.metric(metric) }
+            val list = day.included.filter { it.effectiveMs > 0 || it.corrected }
             if (list.isEmpty()) {
                 item {
                     Text(
@@ -179,9 +146,9 @@ fun StatsScreen(nav: NavController) {
                 }
             }
             items(list, key = { "i" + it.packageName }) { app ->
-                UsageRow(app, metric, g.apps.label(app.packageName)) { sheetFor = selectedDay to app.packageName }
+                UsageRow(app, g.apps.label(app.packageName)) { sheetFor = selectedDay to app.packageName }
             }
-            if (metric == Metric.SCREEN && selectedDay <= today) {
+            if (selectedDay <= today) {
                 item {
                     OutlinedButton(
                         onClick = { addForDay = selectedDay },
@@ -194,7 +161,7 @@ fun StatsScreen(nav: NavController) {
                 }
             }
 
-            val excluded = day.excluded.filter { it.metric(metric) > 0 || it.corrected }
+            val excluded = day.excluded.filter { it.effectiveMs > 0 || it.corrected }
             if (excluded.isNotEmpty()) {
                 item {
                     SectionHeader("Ausgeschlossen – zählt nicht zur Gesamtzeit (${excluded.size})") {
@@ -205,7 +172,7 @@ fun StatsScreen(nav: NavController) {
                 }
                 if (showExcluded) {
                     items(excluded, key = { "e" + it.packageName }) { app ->
-                        UsageRow(app, metric, g.apps.label(app.packageName)) { sheetFor = selectedDay to app.packageName }
+                        UsageRow(app, g.apps.label(app.packageName)) { sheetFor = selectedDay to app.packageName }
                     }
                 }
                 item {
@@ -244,7 +211,7 @@ fun StatsScreen(nav: NavController) {
 }
 
 @Composable
-private fun UsageRow(app: AppDayUsage, metric: Metric, label: String, onClick: () -> Unit) {
+private fun UsageRow(app: AppDayUsage, label: String, onClick: () -> Unit) {
     AppRow(
         pkg = app.packageName,
         title = label,
@@ -252,8 +219,8 @@ private fun UsageRow(app: AppDayUsage, metric: Metric, label: String, onClick: (
         onClick = onClick,
         trailing = {
             Column(horizontalAlignment = Alignment.End) {
-                Text(formatMetric(metric, app.metric(metric)), style = MaterialTheme.typography.bodyLarge)
-                if (metric == Metric.SCREEN && app.corrected) {
+                Text(Format.duration(app.effectiveMs), style = MaterialTheme.typography.bodyLarge)
+                if (app.corrected) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Default.EditNote, null,
@@ -267,7 +234,7 @@ private fun UsageRow(app: AppDayUsage, metric: Metric, label: String, onClick: (
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                } else if (metric == Metric.SCREEN && app.launches > 0) {
+                } else if (app.launches > 0) {
                     Text("${app.launches}× geöffnet", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

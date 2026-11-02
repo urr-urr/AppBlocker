@@ -50,9 +50,11 @@ fun ScreenScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    // Only the large top-level app bar collapses. Sub-screens must not install the collapsing
+    // scroll behavior: without an app bar bound to it, it would swallow every downward scroll.
+    val scrollBehavior = if (onBack == null) TopAppBarDefaults.exitUntilCollapsedScrollBehavior() else null
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = if (scrollBehavior != null) Modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else Modifier,
         topBar = {
             if (onBack == null) {
                 LargeTopAppBar(title = { Text(title) }, actions = actions, scrollBehavior = scrollBehavior)

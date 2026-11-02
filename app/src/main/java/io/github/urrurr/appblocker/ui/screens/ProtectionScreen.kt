@@ -1,5 +1,8 @@
 package io.github.urrurr.appblocker.ui.screens
 
+import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -49,7 +52,20 @@ fun ProtectionScreen(nav: NavController) {
     val settings by g.settings.state.collectAsStateWithLifecycle()
     var confirmInvincible by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf<ProtectionEdit?>(null) }
-    val adminActive = rememberOnResume { Permissions.deviceAdmin(context) }
+    var adminCheck by remember { mutableStateOf(0) }
+    val adminActiveOnResume = rememberOnResume { Permissions.deviceAdmin(context) }
+    val adminActive = remember(adminActiveOnResume, adminCheck) { Permissions.deviceAdmin(context) }
+
+    // The "activate device admin" screen refuses to open as a new task, so it has to be
+    // started for a result from this activity.
+    val adminLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        adminCheck++
+        if (result.resultCode == Activity.RESULT_OK && Permissions.deviceAdmin(context)) {
+            g.settings.update { it.copy(uninstallProtection = true) }
+        } else {
+            guard.message("Geräteadministrator wurde nicht aktiviert.")
+        }
+    }
     val now = rememberNow(10_000)
 
     fun save(transform: (AppSettings) -> AppSettings) {
@@ -112,11 +128,14 @@ fun ProtectionScreen(nav: NavController) {
                     checked = settings.uninstallProtection && adminActive,
                     onCheckedChange = { on ->
                         if (on) {
-                            g.settings.update { it.copy(uninstallProtection = true) }
-                            if (!adminActive) Permissions.open(context, Permissions.deviceAdminIntent(context))
+                            if (adminActive) g.settings.update { it.copy(uninstallProtection = true) }
+                            else adminLauncher.launch(Permissions.deviceAdminIntent(context))
                         } else {
-                            save { it.copy(uninstallProtection = false) }
-                            if (Guard.canLoosen(settings)) Permissions.removeDeviceAdmin(context)
+                            guard.run(loosening = true) {
+                                g.settings.update { it.copy(uninstallProtection = false) }
+                                Permissions.removeDeviceAdmin(context)
+                                adminCheck++
+                            }
                         }
                     },
                 )

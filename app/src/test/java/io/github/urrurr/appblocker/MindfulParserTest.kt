@@ -141,7 +141,7 @@ class MindfulParserTest {
     }
 
     @Test
-    fun parsesUsageHistoryWithUnits() {
+    fun parsesUsageHistory() {
         val today = Time.today()
         val day = today - 3
         val midnightSec = Time.startOfDay(day) / 1000
@@ -154,8 +154,6 @@ class MindfulParserTest {
         val row = usage.single()
         assertEquals(day, row.day)
         assertEquals(3_600_000L, row.screenMs)
-        assertEquals(2048L * 1024, row.mobileBytes)
-        assertEquals(1024L * 1024, row.wifiBytes)
     }
 
     @Test

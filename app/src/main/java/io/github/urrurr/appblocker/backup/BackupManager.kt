@@ -98,15 +98,12 @@ class BackupManager(private val context: Context, private val graph: Graph) {
 
     private fun DailyUsage.toJson() = JSONObject()
         .put("day", day).put("packageName", packageName).put("screenMs", screenMs).put("launches", launches)
-        .put("wifiBytes", wifiBytes).put("mobileBytes", mobileBytes)
 
     private fun dailyUsage(o: JSONObject) = DailyUsage(
         day = o.getLong("day"),
         packageName = o.getString("packageName"),
         screenMs = o.optLong("screenMs"),
         launches = o.optInt("launches"),
-        wifiBytes = o.optLong("wifiBytes"),
-        mobileBytes = o.optLong("mobileBytes"),
     )
 
     private fun UsageCorrection.toJson() = JSONObject()

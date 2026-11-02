@@ -119,11 +119,6 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                             Modifier.weight(1f),
                         )
                         StatTile("Geöffnet", "${selectedUsage?.launches ?: 0}×", Modifier.weight(1f))
-                        StatTile(
-                            "Daten",
-                            Format.bytes((selectedUsage?.wifiBytes ?: 0) + (selectedUsage?.mobileBytes ?: 0)),
-                            Modifier.weight(1f),
-                        )
                     }
                     if (selectedUsage?.corrected == true) {
                         Text(

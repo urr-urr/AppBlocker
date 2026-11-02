@@ -46,20 +46,13 @@ class UsageRepository(
     fun hasPermission() = reader.hasPermission()
 
     /** Recomputes today's usage if the cached value is older than [maxAgeMs]. Thread safe, blocking. */
-    fun refreshTodayBlocking(maxAgeMs: Long = 0L, includeNetwork: Boolean = true): TodaySnapshot {
+    fun refreshTodayBlocking(maxAgeMs: Long = 0L): TodaySnapshot {
         val now = System.currentTimeMillis()
         val day = Time.dayOf(now)
         val cached = _today.value
         if (cached.day == day && now - cached.computedAt <= maxAgeMs && cached.computedAt > 0) return cached
-        val rows = reader.dayRows(day, now, includeNetwork).associateBy { it.packageName }
-        val merged = if (!includeNetwork && cached.day == day) {
-            // Keep the last known network numbers when only screen time was refreshed
-            rows.mapValues { (pkg, r) ->
-                val old = cached.rows[pkg]
-                if (old != null) r.copy(wifiBytes = old.wifiBytes, mobileBytes = old.mobileBytes) else r
-            }
-        } else rows
-        return TodaySnapshot(day, now, merged).also { _today.value = it }
+        val rows = reader.dayRows(day, now).associateBy { it.packageName }
+        return TodaySnapshot(day, now, rows).also { _today.value = it }
     }
 
     suspend fun refreshToday(maxAgeMs: Long = 0L): TodaySnapshot =
@@ -109,7 +102,7 @@ class UsageRepository(
 
     /** Effective (corrected) usage of today for all apps, used by the enforcement engine. */
     fun effectiveTodayBlocking(maxAgeMs: Long): Map<String, Long> {
-        val snap = refreshTodayBlocking(maxAgeMs, includeNetwork = false)
+        val snap = refreshTodayBlocking(maxAgeMs)
         val corrections = runBlocking { dao.corrections(snap.day, snap.day) }.associateBy { it.packageName }
         val pkgs = snap.rows.keys + corrections.keys
         return pkgs.associateWith { EffectiveUsage.apply(snap.rows[it]?.screenMs ?: 0L, corrections[it]) }
@@ -140,6 +133,7 @@ class UsageRepository(
     suspend fun earliestStoredDay(): Day? = withContext(Dispatchers.IO) { dao.firstDay() }
 
     companion object {
-        const val BACKFILL_DAYS = 10L
+        /** Days back-filled from the system on first run (the system keeps roughly 7 to 14 days). */
+        const val BACKFILL_DAYS = 14L
     }
 }

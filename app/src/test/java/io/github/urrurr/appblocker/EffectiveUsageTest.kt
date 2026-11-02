@@ -44,14 +44,13 @@ class EffectiveUsageTest {
     @Test
     fun excludedAppsNeverCountTowardsTotals() {
         val raw = listOf(
-            DailyUsage(3, "a", 60 * min, 3, wifiBytes = 100),
-            DailyUsage(3, "launcher", 90 * min, 30, wifiBytes = 50),
+            DailyUsage(3, "a", 60 * min, 3),
+            DailyUsage(3, "launcher", 90 * min, 30),
             DailyUsage(3, "b", 15 * min, 1),
         )
         val day = EffectiveUsage.buildDay(3, raw, emptyList(), excluded = setOf("launcher"))
         assertEquals(75 * min, day.totalMs)
         assertEquals(4, day.totalLaunches)
-        assertEquals(100, day.totalWifi)
         assertEquals(listOf("launcher"), day.excluded.map { it.packageName })
         assertFalse(day.included.any { it.packageName == "launcher" })
         // ... but its own usage stays visible

@@ -51,8 +51,6 @@ data class DailyUsage(
     val packageName: String,
     val screenMs: Long,
     val launches: Int = 0,
-    val wifiBytes: Long = 0,
-    val mobileBytes: Long = 0,
 )
 
 /**

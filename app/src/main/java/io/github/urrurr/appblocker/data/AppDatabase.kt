@@ -23,9 +23,12 @@ class Converters {
 
 @Database(
     entities = [AppLimit::class, LimitGroup::class, DailyUsage::class, UsageCorrection::class, FocusSession::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2, spec = AppDatabase.DropInternetBlocking::class)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2, spec = AppDatabase.DropInternetBlocking::class),
+        AutoMigration(from = 2, to = 3, spec = AppDatabase.DropDataUsage::class),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -36,6 +39,13 @@ abstract class AppDatabase : RoomDatabase() {
     /** 1.0.0 had per-app internet blocking via a local VPN; it was removed in favour of other VPNs. */
     @DeleteColumn(tableName = "app_limits", columnName = "blockInternet")
     class DropInternetBlocking : androidx.room.migration.AutoMigrationSpec
+
+    /** 1.2.0 no longer records Wi-Fi/mobile data usage. */
+    @DeleteColumn.Entries(
+        DeleteColumn(tableName = "daily_usage", columnName = "wifiBytes"),
+        DeleteColumn(tableName = "daily_usage", columnName = "mobileBytes"),
+    )
+    class DropDataUsage : androidx.room.migration.AutoMigrationSpec
 
     companion object {
         fun create(context: Context): AppDatabase =

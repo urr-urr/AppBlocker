@@ -43,8 +43,8 @@ data class MindfulData(
 /**
  * Maps Mindful's Drift database (schema up to v9) to AppBlocker's model.
  *
- * Mindful stores times of day as minutes since midnight, durations in seconds, data usage in
- * KB, dates as unix seconds, booleans as 0/1 and lists as JSON strings. Tables or columns that
+ * Mindful stores times of day as minutes since midnight, durations in seconds, dates as unix
+ * seconds, booleans as 0/1 and lists as JSON strings. Tables or columns that
  * older Mindful versions lack are skipped.
  */
 object MindfulParser {
@@ -139,10 +139,8 @@ object MindfulParser {
                 day = Time.dayOf(date),
                 packageName = pkg,
                 screenMs = (r.long("screen_time") ?: 0L) * 1000,
-                wifiBytes = (r.long("wifi_data") ?: 0L) * 1024,
-                mobileBytes = (r.long("mobile_data") ?: 0L) * 1024,
             )
-        }.filter { it.day < today && (it.screenMs > 0 || it.wifiBytes > 0 || it.mobileBytes > 0) }
+        }.filter { it.day < today && it.screenMs > 0 }
 
         return MindfulData(
             limits = limits,

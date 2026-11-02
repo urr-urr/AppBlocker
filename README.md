@@ -15,6 +15,7 @@ Digital-Wellbeing-App für Android, gebaut für **GrapheneOS**: Bildschirmzeit m
 | Messung | Fehlendes „Pausiert“-Ereignis lässt eine App bis Mitternacht weiterzählen | Bildschirm-aus, Neustart und App-Wechsel beenden offene Sitzungen. Sitzungen überlappen nie. |
 | Benachrichtigungs-Bündelung | Ja | Bewusst weggelassen |
 | Internet-Sperre per VPN | Ja | Weggelassen, damit ein eigenes VPN (z. B. Mullvad) aktiv bleiben kann |
+| WLAN-/Mobildaten-Statistik | Ja | Weggelassen, es wird nur die Bildschirmzeit erfasst |
 
 ### Wie Korrekturen funktionieren
 
@@ -36,8 +37,8 @@ Ein Update „über“ Mindful ist nicht möglich: Android installiert Updates n
 
 ## Funktionen
 
-- **Heute**: Bildschirmzeit, Öffnungen, Datenverbrauch, Fortschritt aller Limits, meistgenutzte Apps
-- **Statistik**: Wochenansicht (Bildschirmzeit, WLAN, Mobil), Tagesliste pro App, Korrekturen, ausgeschlossene Apps separat
+- **Heute**: Bildschirmzeit, Öffnungen, Durchschnitt der letzten 14 Tage, Fortschritt aller Limits, meistgenutzte Apps
+- **Statistik**: Wochenansicht der Bildschirmzeit, Tagesliste pro App, Korrekturen, ausgeschlossene Apps separat
 - **Limits pro App**: Tageslimit, maximale Starts pro Tag, erlaubtes Zeitfenster (auch über Mitternacht), App pausieren
 - **Gruppen**: gemeinsames Tageslimit und Zeitfenster für mehrere Apps
 - **Fokus**: Timer oder Stoppuhr, Sitzungsarten, gesperrte Apps, optional „Nicht stören“, strikte Sitzungen, Verlauf und Statistik, Schnelleinstellungs-Kachel

@@ -10,8 +10,6 @@ data class AppDayUsage(
     val rawMs: Long,
     val effectiveMs: Long,
     val launches: Int,
-    val wifiBytes: Long,
-    val mobileBytes: Long,
     val corrected: Boolean,
     val excluded: Boolean,
 )
@@ -25,8 +23,6 @@ data class DayUsage(
 
     /** Total screen time of all *included* apps. Excluded apps never count, on any day. */
     val totalMs: Long get() = counted.sumOf { it.effectiveMs }
-    val totalWifi: Long get() = counted.sumOf { it.wifiBytes }
-    val totalMobile: Long get() = counted.sumOf { it.mobileBytes }
     val totalLaunches: Int get() = counted.sumOf { it.launches }
 
     val included: List<AppDayUsage> get() = apps.filterNot { it.excluded }
@@ -74,12 +70,10 @@ object EffectiveUsage {
                 rawMs = rawMs,
                 effectiveMs = apply(rawMs, c),
                 launches = r?.launches ?: 0,
-                wifiBytes = r?.wifiBytes ?: 0,
-                mobileBytes = r?.mobileBytes ?: 0,
                 corrected = c != null,
                 excluded = pkg in excluded,
             )
-        }.filter { it.effectiveMs > 0 || it.launches > 0 || it.corrected || it.wifiBytes > 0 || it.mobileBytes > 0 }
+        }.filter { it.effectiveMs > 0 || it.launches > 0 || it.corrected }
             .sortedByDescending { it.effectiveMs }
         return DayUsage(day, apps)
     }
