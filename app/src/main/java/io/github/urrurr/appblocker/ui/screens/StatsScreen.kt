@@ -109,7 +109,7 @@ fun StatsScreen(nav: NavController) {
                     Row {
                         StatTile("Week total", Format.duration(weekTotal), Modifier.weight(1f))
                         StatTile(
-                            "Avg. per day",
+                            "Ø per day",
                             if (pastDays.isEmpty()) "–" else Format.duration(pastDays.sumOf { it.totalMs } / pastDays.size),
                             Modifier.weight(1f),
                         )

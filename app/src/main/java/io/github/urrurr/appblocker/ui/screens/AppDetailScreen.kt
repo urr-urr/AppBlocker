@@ -104,7 +104,7 @@ fun AppDetailScreen(nav: NavController, pkg: String) {
                         Column {
                             Text(label, style = MaterialTheme.typography.titleLarge)
                             Text(
-                                "Avg. last $AVERAGE_DAYS days: " + (avg?.let { Format.duration(it) } ?: "no data yet"),
+                                "Ø last $AVERAGE_DAYS days: " + (avg?.let { Format.duration(it) } ?: "no data yet"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.primary,
                             )

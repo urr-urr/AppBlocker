@@ -117,7 +117,7 @@ fun TodayScreen(nav: NavController) {
                         color = onContainer,
                     )
                     Text(
-                        "Avg. last $AVERAGE_DAYS days: " + (avg?.let { Format.duration(it) } ?: "no data yet"),
+                        "Ø last $AVERAGE_DAYS days: " + (avg?.let { Format.duration(it) } ?: "no data yet"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = onContainer.copy(alpha = 0.8f),
                     )
